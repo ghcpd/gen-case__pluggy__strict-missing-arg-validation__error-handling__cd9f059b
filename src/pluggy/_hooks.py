@@ -20,8 +20,11 @@ from typing import TYPE_CHECKING
 from typing import TypeAlias
 from typing import TypedDict
 from typing import TypeVar
+import warnings
+
 from ._result import HookCallError
 from ._result import Result
+from ._warnings import PluggyWarning
 
 
 _T = TypeVar("_T")
@@ -488,9 +491,13 @@ class HookCaller:
                         # it doesn't preserve order.
                         if argname not in kwargs.keys()
                     )
-                    raise HookCallError(
-                        f"Argument(s) {notincall} which are declared in the hookspec "
-                        "cannot be found in this hook call"
+                    warnings.warn(
+                        PluggyWarning(
+                            "Argument(s) "
+                            f"{notincall} which are declared in the hookspec "
+                            "cannot be found in this hook call"
+                        ),
+                        stacklevel=3,
                     )
                     break
         else:
