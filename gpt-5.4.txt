@@ -1,0 +1,3792 @@
+# 🤖 Copilot CLI Session
+
+> [!NOTE]
+> - **Session ID:** `e0cde895-8011-420a-a354-f1c4a5e7a802`  
+> - **Started:** 4/27/2026, 10:34:45 AM  
+> - **Duration:** 16m 22s  
+> - **Exported:** 4/27/2026, 10:51:07 AM  
+
+---
+
+<sub>⏱️ 1s</sub>
+
+### 👤 User
+
+Read the file /tmp/prompt_2bd499f7.txt for your full task instructions. Follow them precisely.
+
+---
+
+<sub>⏱️ 9s</sub>
+
+### 💬 Copilot
+
+I’m pulling in the task brief and a quick repo snapshot first so I can implement the right fix without thrashing.
+
+---
+
+<sub>⏱️ 10s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/prompt_2bd499f7.txt.**
+
+/tmp/prompt_2bd499f7.txt
+
+<details>
+<summary>71 lines</summary>
+
+````
+1. You are an expert software engineer working in a repository to fix a reported issue.
+2. 
+3. Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+4. 
+5. ## Repository
+6. - Repo: pytest-dev/pluggy
+7. - Local repo: /tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo  (read & edit files here)
+8. - Docker container: bugbash-e5e7b381  (test here, repo mounted at /repo)
+9. 
+10. ## Problem Statement
+11. ## Hook calls with missing arguments now crash instead of warning
+12. 
+13. **Environment:**
+14. - Python 3.12.2
+15. - pluggy latest (just upgraded from 1.5.0)
+16. - pytest 8.3.x
+17. - Ubuntu 22.04, running in Docker
+18. 
+19. ### Description
+20. 
+21. After upgrading pluggy to the latest version, our entire CI pipeline started failing. We have a large plugin-based application and some of our hook calls intentionally omit certain optional-ish arguments — previously pluggy would just emit a warning about missing arguments and continue executing, but now it blows up with a hard error and kills the whole process.
+22. 
+23. We first noticed it when our nightly builds started going red. The error message says something about arguments declared in the hookspec not being found in the hook call. Before the upgrade, we were getting a deprecation-style warning for that situation which we were capturing in our test suite, and everything worked fine. Now there's no warning at all — it just raises an exception immediately.
+24. 
+25. I'm wondering if this might be related to some change in how Python warnings are handled? We recently also updated from Python 3.11 to 3.12, so maybe there's some interaction with the new warnings filter behavior? Or possibly something changed in how pluggy integrates with the warnings module?
+26. 
+27. Our test suite specifically checks that a warning is emitted when you call a hook without providing all the expected arguments, and then verifies that the proper error handling kicks in. Now the warning never fires and instead we get an unexpected exception type that we're not set up to catch.
+28. 
+29. This is blocking our release because about half our plugin tests are failing. The plugins themselves haven't changed at all — it's purely an upgrade issue.
+30. 
+31. ### Steps to reproduce
+32. 
+33. 1. Define a hook specification that takes some arguments
+34. 2. Register a plugin implementing that hook
+35. 3. Call the hook but leave out one or more of the required arguments
+36. 4. **Expected:** A warning is issued about the missing arguments, then the call proceeds (and possibly fails for other reasons downstream)
+37. 5. **Actual:** An error is raised immediately with no warning, preventing the call from ever reaching the plugin
+38. 
+39. ### Impact
+40. 
+41. This is a breaking change for anyone who was relying on the previous warning-based behavior. Our downstream application has fallback logic that depends on being able to call hooks with partial arguments and handle the warning gracefully. Now everything just crashes.
+42. 
+43. We've had to pin pluggy to the previous version for now to unblock our team but would love to understand if this was intentional or a regression.
+44. 
+45. ## Setup (if needed)
+46. ```bash
+47. docker exec bugbash-e5e7b381 bash -c "cd /repo && pip install -e ."
+48. ```
+49. 
+50. ## Testing
+51. Files are bind-mounted — edits in /tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo are immediately visible
+52. in the container. No sync step is needed.
+53. ```bash
+54. docker exec bugbash-e5e7b381 bash -c "cd /repo && python3 -m pytest testing/test_details.py::test_not_all_arguments_are_provided_issues_a_warning testing/test_pluginmanager.py::test_call_with_too_few_args -xvs"
+55. ```
+56. 
+57. ## Workflow
+58. 1. **Explore**: Read and explore the source code at /tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo.
+59.    Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+60. 2. **Root Cause**: Analyze the problem statement to identify the root cause.
+61. 3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo.
+62. 4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+63.    docker exec bugbash-e5e7b381 bash -c "cd /repo && python3 -m pytest testing/test_details.py::test_not_all_arguments_are_provided_issues_a_warning testing/test_pluginmanager.py::test_call_with_too_few_args -xvs"
+64. 5. **Iterate** until all tests pass.
+65. 6. **Final Patch**: Run `cd /tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo && git diff` to output the final patch.
+66. 
+67. IMPORTANT:
+68. - Only modify files necessary to fix the bug.
+69. - Do NOT refactor or change unrelated code.
+70. - Ensure ALL existing tests still pass.
+71.
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 10s</sub>
+
+### ✅ `bash`
+
+**Check git worktree state**
+
+$ git --no-pager status --short && printf '\n---\n' && git --no-pager diff --stat
+
+```
+?? final_prompt.txt
+
+---
+<exited with exit code 0>
+```
+
+
+---
+
+<sub>⏱️ 25s</sub>
+
+### 💬 Copilot
+
+I found the failure shape; now I’m reading the core pluggy modules around hook validation so I can patch the regression at the source instead of around it.
+
+---
+
+<sub>⏱️ 25s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/_hooks.py.**
+
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/_hooks.py
+
+```
+File too large to read at once (26.0 KB). Consider using the grep tool to search within the file, or view with view_range to read specific sections.
+```
+
+
+---
+
+<sub>⏱️ 25s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/_manager.py.**
+
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/_manager.py
+
+```
+File too large to read at once (20.0 KB). Consider using the grep tool to search within the file, or view with view_range to read specific sections.
+```
+
+
+---
+
+<sub>⏱️ 25s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/_callers.py.**
+
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/_callers.py
+
+<details>
+<summary>175 lines</summary>
+
+```
+1. """
+2. Call loop machinery
+3. """
+4. 
+5. from __future__ import annotations
+6. 
+7. from collections.abc import Generator
+8. from collections.abc import Mapping
+9. from collections.abc import Sequence
+10. from typing import cast
+11. from typing import NoReturn
+12. from typing import TYPE_CHECKING
+13. from typing import TypeAlias
+14. import warnings
+15. 
+16. from ._hooks import HookImpl
+17. from ._result import HookCallError
+18. from ._result import Result
+19. from ._warnings import PluggyTeardownRaisedWarning
+20. 
+21. 
+22. # Need to distinguish between old- and new-style hook wrappers.
+23. # Wrapping with a tuple is the fastest type-safe way I found to do it.
+24. Teardown: TypeAlias = Generator[None, object, object]
+25. 
+26. 
+27. def run_old_style_hookwrapper(
+28.     hook_impl: HookImpl, hook_name: str, args: Sequence[object]
+29. ) -> Teardown:
+30.     """
+31.     backward compatibility wrapper to run a old style hookwrapper as a wrapper
+32.     """
+33.     if TYPE_CHECKING:
+34.         teardown = cast(Teardown, hook_impl.function(*args))
+35.     else:
+36.         teardown = hook_impl.function(*args)
+37.     try:
+38.         next(teardown)
+39.     except StopIteration:
+40.         _raise_wrapfail(teardown, "did not yield")
+41.     try:
+42.         res = yield
+43.         result = Result(res, None)
+44.     except BaseException as exc:
+45.         result = Result(None, exc)
+46.     try:
+47.         teardown.send(result)
+48.     except StopIteration:
+49.         pass
+50.     except BaseException as e:
+51.         _warn_teardown_exception(hook_name, hook_impl, e)
+52.         raise
+53.     else:
+54.         _raise_wrapfail(teardown, "has second yield")
+55.     finally:
+56.         teardown.close()
+57.     return result.get_result()
+58. 
+59. 
+60. def _raise_wrapfail(
+61.     wrap_controller: Generator[None, object, object],
+62.     msg: str,
+63. ) -> NoReturn:
+64.     co = wrap_controller.gi_code  # type: ignore[attr-defined]
+65.     raise RuntimeError(
+66.         f"wrap_controller at {co.co_name!r} {co.co_filename}:{co.co_firstlineno} {msg}"
+67.     )
+68. 
+69. 
+70. def _warn_teardown_exception(
+71.     hook_name: str, hook_impl: HookImpl, e: BaseException
+72. ) -> None:
+73.     msg = (
+74.         f"A plugin raised an exception during an old-style hookwrapper teardown.\n"
+75.         f"Plugin: {hook_impl.plugin_name}, Hook: {hook_name}\n"
+76.         f"{type(e).__name__}: {e}\n"
+77.         f"For more information see https://pluggy.readthedocs.io/en/stable/api_reference.html#pluggy.PluggyTeardownRaisedWarning"  # noqa: E501
+78.     )
+79.     warnings.warn(PluggyTeardownRaisedWarning(msg), stacklevel=6)
+80. 
+81. 
+82. def _multicall(
+83.     hook_name: str,
+84.     hook_impls: Sequence[HookImpl],
+85.     caller_kwargs: Mapping[str, object],
+86.     firstresult: bool,
+87. ) -> object | list[object]:
+88.     """Execute a call into multiple python functions/methods and return the
+89.     result(s).
+90. 
+91.     ``caller_kwargs`` comes from HookCaller.__call__().
+92.     """
+93.     __tracebackhide__ = True
+94.     results: list[object] = []
+95.     exception = None
+96.     teardowns: list[Teardown] = []
+97.     try:  # run impl and wrapper setup functions in a loop
+98.         for hook_impl in reversed(hook_impls):
+99.             try:
+100.                 args = [caller_kwargs[argname] for argname in hook_impl.argnames]
+101.             except KeyError as e:
+102.                 raise HookCallError(
+103.                     f"hook call must provide argument {e.args[0]!r}"
+104.                 ) from e
+105. 
+106.             if hook_impl.hookwrapper:
+107.                 function_gen = run_old_style_hookwrapper(hook_impl, hook_name, args)
+108. 
+109.                 next(function_gen)  # first yield
+110.                 teardowns.append(function_gen)
+111. 
+112.             elif hook_impl.wrapper:
+113.                 res = hook_impl.function(*args)
+114.                 # If this cast is not valid, a type error is raised below,
+115.                 # which is the desired response.
+116.                 if TYPE_CHECKING:
+117.                     function_gen = cast(Generator[None, object, object], res)
+118.                 else:
+119.                     function_gen = res
+120.                 try:
+121.                     next(function_gen)  # first yield
+122.                 except StopIteration:
+123.                     _raise_wrapfail(function_gen, "did not yield")
+124.                 teardowns.append(function_gen)
+125.             else:
+126.                 res = hook_impl.function(*args)
+127.                 if res is not None:
+128.                     results.append(res)
+129.                     if firstresult:  # halt further impl calls
+130.                         break
+131.     except BaseException as exc:
+132.         exception = exc
+133.     finally:
+134.         if firstresult:  # first result hooks return a single value
+135.             result = results[0] if results else None
+136.         else:
+137.             result = results
+138. 
+139.         # run all wrapper post-yield blocks
+140.         for teardown in reversed(teardowns):
+141.             try:
+142.                 if exception is not None:
+143.                     try:
+144.                         teardown.throw(exception)
+145.                     except RuntimeError as re:
+146.                         # StopIteration from generator causes RuntimeError
+147.                         # even for coroutine usage - see #544
+148.                         if (
+149.                             isinstance(exception, StopIteration)
+150.                             and re.__cause__ is exception
+151.                         ):
+152.                             teardown.close()
+153.                             continue
+154.                         else:
+155.                             raise
+156.                 else:
+157.                     teardown.send(result)
+158.                 # Following is unreachable for a well behaved hook wrapper.
+159.                 # Try to force finalizers otherwise postponed till GC action.
+160.                 # Note: close() may raise if generator handles GeneratorExit.
+161.                 teardown.close()
+162.             except StopIteration as si:
+163.                 result = si.value
+164.                 exception = None
+165.                 continue
+166.             except BaseException as e:
+167.                 exception = e
+168.                 continue
+169.             _raise_wrapfail(teardown, "has second yield")
+170. 
+171.     if exception is not None:
+172.         raise exception
+173.     else:
+174.         return result
+175.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 25s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/_warnings.py.**
+
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/_warnings.py
+
+<details>
+<summary>28 lines</summary>
+
+```
+1. from typing import final
+2. 
+3. 
+4. class PluggyWarning(UserWarning):
+5.     """Base class for all warnings emitted by pluggy."""
+6. 
+7.     __module__ = "pluggy"
+8. 
+9. 
+10. @final
+11. class PluggyTeardownRaisedWarning(PluggyWarning):
+12.     """A plugin raised an exception during an :ref:`old-style hookwrapper
+13.     <old_style_hookwrappers>` teardown.
+14. 
+15.     Such exceptions are not handled by pluggy, and may cause subsequent
+16.     teardowns to be executed at unexpected times, or be skipped entirely.
+17. 
+18.     This is an issue in the plugin implementation.
+19. 
+20.     If the exception is unintended, fix the underlying cause.
+21. 
+22.     If the exception is intended, switch to :ref:`new-style hook wrappers
+23.     <hookwrappers>`, or use :func:`result.force_exception()
+24.     <pluggy.Result.force_exception>` to set the exception instead of raising.
+25.     """
+26. 
+27.     __module__ = "pluggy"
+28.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 26s</sub>
+
+### ✅ `bash`
+
+**Create session plan**
+
+$ cd /tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo && printf 'Plan:\n- inspect hook call validation\n- patch warning/error behavior\n- run targeted tests then full validation\n' > /mnt/batch/tasks/workitems/adfv2-test_gen_rubric/job-1/a693e016-8692-4ad3-b496-e14b67613a5b/wd/.copilot/session-state/e0cde895-8011-420a-a354-f1c4a5e7a802/plan.md
+
+```
+
+<exited with exit code 0>
+```
+
+
+---
+
+<sub>⏱️ 35s</sub>
+
+### 💬 Copilot
+
+I’ve narrowed it down to hook call argument handling; next I’m tracing where missing args are warned about versus raised so I can restore the intended compatibility path cleanly.
+
+---
+
+<sub>⏱️ 35s</sub>
+
+### ✅ `rg`
+
+**missing|warn|HookCallError|not all arguments|argument .*not found|hook call must provide|warn_on_impl|check_pending|argname|caller_kwargs**
+
+"missing|warn|HookCallError|not all arguments|argument .*not found|hook call must provide|warn_on_impl|check_pending|argname|caller_kwargs" in *.py (src/pluggy)
+
+<details>
+<summary>80 matches</summary>
+
+```
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/_result.py:20:class HookCallError(Exception):
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/_warnings.py:5:    """Base class for all warnings emitted by pluggy."""
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/_hooks.py:23:from ._result import HookCallError
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/_hooks.py:46:    #: Whether the hook :ref:`warns when implemented <warn_on_impl>`.
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/_hooks.py:47:    warn_on_impl: Warning | None
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/_hooks.py:48:    #: Whether the hook warns when :ref:`certain arguments are requested
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/_hooks.py:49:    #: <warn_on_impl>`.
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/_hooks.py:52:    warn_on_impl_args: Mapping[str, Warning] | None
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/_hooks.py:96:        warn_on_impl: Warning | None = None,
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/_hooks.py:97:        warn_on_impl_args: Mapping[str, Warning] | None = None,
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/_hooks.py:106:        warn_on_impl: Warning | None = ...,
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/_hooks.py:107:        warn_on_impl_args: Mapping[str, Warning] | None = ...,
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/_hooks.py:115:        warn_on_impl: Warning | None = None,
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/_hooks.py:116:        warn_on_impl_args: Mapping[str, Warning] | None = None,
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/_hooks.py:133:        :param warn_on_impl:
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/_hooks.py:135:            warning. See :ref:`warn_on_impl`.
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/_hooks.py:137:        :param warn_on_impl_args:
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/_hooks.py:139:            the arguments in the dict will trigger the corresponding warning.
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/_hooks.py:140:            See :ref:`warn_on_impl`.
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/_hooks.py:151:                "warn_on_impl": warn_on_impl,
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/_hooks.py:152:                "warn_on_impl_args": warn_on_impl_args,
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/_hooks.py:218:            If ``True``, a missing matching hook specification will not result
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/_hooks.py:482:            for argname in self.spec.argnames:
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/_hooks.py:483:                if argname not in kwargs:
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/_hooks.py:485:                        repr(argname)
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/_hooks.py:486:                        for argname in self.spec.argnames
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/_hooks.py:487:                        # Avoid self.spec.argnames - kwargs.keys()
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/_hooks.py:489:                        if argname not in kwargs.keys()
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/_hooks.py:491:                    raise HookCallError(
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/_hooks.py:500:                for argname in impl.argnames:
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/_hooks.py:501:                    if argname not in kwargs:
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/_hooks.py:502:                        raise HookCallError(
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/_hooks.py:503:                            f"hook call must provide argument {argname!r}"
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/_hooks.py:573:                notinspec = set(hookimpl.argnames) - set(self.spec.argnames)
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/_hooks.py:575:                    raise HookCallError(
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/_hooks.py:672:        "argnames",
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/_hooks.py:673:        "kwargnames",
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/_hooks.py:694:        argnames, kwargnames = varnames(self.function)
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/_hooks.py:696:        self.argnames: Final = argnames
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/_hooks.py:698:        self.kwargnames: Final = kwargnames
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/_hooks.py:730:        "argnames",
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/_hooks.py:731:        "kwargnames",
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/_hooks.py:733:        "warn_on_impl",
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/_hooks.py:734:        "warn_on_impl_args",
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/_hooks.py:741:        self.argnames, self.kwargnames = varnames(self.function)
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/_hooks.py:743:        self.warn_on_impl = opts.get("warn_on_impl")
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/_hooks.py:744:        self.warn_on_impl_args = opts.get("warn_on_impl_args")
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/_manager.py:14:import warnings
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/_manager.py:42:def _warn_for_function(warning: Warning, function: Callable[..., object]) -> None:
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/_manager.py:44:    warnings.warn_explicit(
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/_manager.py:45:        warning,
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/_manager.py:46:        type(warning),
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/_manager.py:344:        if hook.spec.warn_on_impl:
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/_manager.py:345:            _warn_for_function(hook.spec.warn_on_impl, hookimpl.function)
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/_manager.py:348:        notinspec = set(hookimpl.argnames) - set(hook.spec.argnames)
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/_manager.py:358:        if hook.spec.warn_on_impl_args:
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/_manager.py:359:            for hookimpl_argname in hookimpl.argnames:
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/_manager.py:360:                argname_warning = hook.spec.warn_on_impl_args.get(hookimpl_argname)
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/_manager.py:361:                if argname_warning is not None:
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/_manager.py:362:                    _warn_for_function(argname_warning, hookimpl.function)
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/_manager.py:383:    def check_pending(self) -> None:
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/_manager.py:473:            caller_kwargs: Mapping[str, object],
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/_manager.py:476:            before(hook_name, hook_impls, caller_kwargs)
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/_manager.py:478:                lambda: oldcall(hook_name, hook_impls, caller_kwargs, firstresult)
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/_manager.py:480:            after(outcome, hook_name, hook_impls, caller_kwargs)
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/__init__.py:6:    "HookCallError",
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/__init__.py:26:from ._result import HookCallError
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/__init__.py:28:from ._warnings import PluggyTeardownRaisedWarning
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/__init__.py:29:from ._warnings import PluggyWarning
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/_callers.py:14:import warnings
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/_callers.py:17:from ._result import HookCallError
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/_callers.py:19:from ._warnings import PluggyTeardownRaisedWarning
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/_callers.py:51:        _warn_teardown_exception(hook_name, hook_impl, e)
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/_callers.py:70:def _warn_teardown_exception(
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/_callers.py:79:    warnings.warn(PluggyTeardownRaisedWarning(msg), stacklevel=6)
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/_callers.py:85:    caller_kwargs: Mapping[str, object],
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/_callers.py:91:    ``caller_kwargs`` comes from HookCaller.__call__().
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/_callers.py:100:                args = [caller_kwargs[argname] for argname in hook_impl.argnames]
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/_callers.py:102:                raise HookCallError(
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/_callers.py:103:                    f"hook call must provide argument {e.args[0]!r}"
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 35s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/_hooks.py.**
+
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/_hooks.py (lines 1-260)
+
+<details>
+<summary>260 lines</summary>
+
+```
+1. """
+2. Internal hook annotation, representation and calling machinery.
+3. """
+4. 
+5. from __future__ import annotations
+6. 
+7. from collections.abc import Callable
+8. from collections.abc import Generator
+9. from collections.abc import Mapping
+10. from collections.abc import Sequence
+11. from collections.abc import Set
+12. import inspect
+13. import sys
+14. from types import ModuleType
+15. from typing import Any
+16. from typing import Final
+17. from typing import final
+18. from typing import overload
+19. from typing import TYPE_CHECKING
+20. from typing import TypeAlias
+21. from typing import TypedDict
+22. from typing import TypeVar
+23. from ._result import HookCallError
+24. from ._result import Result
+25. 
+26. 
+27. _T = TypeVar("_T")
+28. _F = TypeVar("_F", bound=Callable[..., object])
+29. 
+30. _Namespace: TypeAlias = ModuleType | type
+31. _Plugin: TypeAlias = object
+32. _HookExec: TypeAlias = Callable[
+33.     [str, Sequence["HookImpl"], Mapping[str, object], bool],
+34.     object | list[object],
+35. ]
+36. _HookImplFunction: TypeAlias = Callable[..., _T | Generator[None, Result[_T], None]]
+37. 
+38. 
+39. class HookspecOpts(TypedDict):
+40.     """Options for a hook specification."""
+41. 
+42.     #: Whether the hook is :ref:`first result only <firstresult>`.
+43.     firstresult: bool
+44.     #: Whether the hook is :ref:`historic <historic>`.
+45.     historic: bool
+46.     #: Whether the hook :ref:`warns when implemented <warn_on_impl>`.
+47.     warn_on_impl: Warning | None
+48.     #: Whether the hook warns when :ref:`certain arguments are requested
+49.     #: <warn_on_impl>`.
+50.     #:
+51.     #: .. versionadded:: 1.5
+52.     warn_on_impl_args: Mapping[str, Warning] | None
+53. 
+54. 
+55. class HookimplOpts(TypedDict):
+56.     """Options for a hook implementation."""
+57. 
+58.     #: Whether the hook implementation is a :ref:`wrapper <hookwrapper>`.
+59.     wrapper: bool
+60.     #: Whether the hook implementation is an :ref:`old-style wrapper
+61.     #: <old_style_hookwrappers>`.
+62.     hookwrapper: bool
+63.     #: Whether validation against a hook specification is :ref:`optional
+64.     #: <optionalhook>`.
+65.     optionalhook: bool
+66.     #: Whether to try to order this hook implementation :ref:`first
+67.     #: <callorder>`.
+68.     tryfirst: bool
+69.     #: Whether to try to order this hook implementation :ref:`last
+70.     #: <callorder>`.
+71.     trylast: bool
+72.     #: The name of the hook specification to match, see :ref:`specname`.
+73.     specname: str | None
+74. 
+75. 
+76. @final
+77. class HookspecMarker:
+78.     """Decorator for marking functions as hook specifications.
+79. 
+80.     Instantiate it with a project_name to get a decorator.
+81.     Calling :meth:`PluginManager.add_hookspecs` later will discover all marked
+82.     functions if the :class:`PluginManager` uses the same project name.
+83.     """
+84. 
+85.     __slots__ = ("project_name",)
+86. 
+87.     def __init__(self, project_name: str) -> None:
+88.         self.project_name: Final = project_name
+89. 
+90.     @overload
+91.     def __call__(
+92.         self,
+93.         function: _F,
+94.         firstresult: bool = False,
+95.         historic: bool = False,
+96.         warn_on_impl: Warning | None = None,
+97.         warn_on_impl_args: Mapping[str, Warning] | None = None,
+98.     ) -> _F: ...
+99. 
+100.     @overload  # noqa: F811
+101.     def __call__(  # noqa: F811
+102.         self,
+103.         function: None = ...,
+104.         firstresult: bool = ...,
+105.         historic: bool = ...,
+106.         warn_on_impl: Warning | None = ...,
+107.         warn_on_impl_args: Mapping[str, Warning] | None = ...,
+108.     ) -> Callable[[_F], _F]: ...
+109. 
+110.     def __call__(  # noqa: F811
+111.         self,
+112.         function: _F | None = None,
+113.         firstresult: bool = False,
+114.         historic: bool = False,
+115.         warn_on_impl: Warning | None = None,
+116.         warn_on_impl_args: Mapping[str, Warning] | None = None,
+117.     ) -> _F | Callable[[_F], _F]:
+118.         """If passed a function, directly sets attributes on the function
+119.         which will make it discoverable to :meth:`PluginManager.add_hookspecs`.
+120. 
+121.         If passed no function, returns a decorator which can be applied to a
+122.         function later using the attributes supplied.
+123. 
+124.         :param firstresult:
+125.             If ``True``, the 1:N hook call (N being the number of registered
+126.             hook implementation functions) will stop at I<=N when the I'th
+127.             function returns a non-``None`` result. See :ref:`firstresult`.
+128. 
+129.         :param historic:
+130.             If ``True``, every call to the hook will be memorized and replayed
+131.             on plugins registered after the call was made. See :ref:`historic`.
+132. 
+133.         :param warn_on_impl:
+134.             If given, every implementation of this hook will trigger the given
+135.             warning. See :ref:`warn_on_impl`.
+136. 
+137.         :param warn_on_impl_args:
+138.             If given, every implementation of this hook which requests one of
+139.             the arguments in the dict will trigger the corresponding warning.
+140.             See :ref:`warn_on_impl`.
+141. 
+142.             .. versionadded:: 1.5
+143.         """
+144. 
+145.         def setattr_hookspec_opts(func: _F) -> _F:
+146.             if historic and firstresult:
+147.                 raise ValueError("cannot have a historic firstresult hook")
+148.             opts: HookspecOpts = {
+149.                 "firstresult": firstresult,
+150.                 "historic": historic,
+151.                 "warn_on_impl": warn_on_impl,
+152.                 "warn_on_impl_args": warn_on_impl_args,
+153.             }
+154.             setattr(func, self.project_name + "_spec", opts)
+155.             return func
+156. 
+157.         if function is not None:
+158.             return setattr_hookspec_opts(function)
+159.         else:
+160.             return setattr_hookspec_opts
+161. 
+162. 
+163. @final
+164. class HookimplMarker:
+165.     """Decorator for marking functions as hook implementations.
+166. 
+167.     Instantiate it with a ``project_name`` to get a decorator.
+168.     Calling :meth:`PluginManager.register` later will discover all marked
+169.     functions if the :class:`PluginManager` uses the same project name.
+170.     """
+171. 
+172.     __slots__ = ("project_name",)
+173. 
+174.     def __init__(self, project_name: str) -> None:
+175.         self.project_name: Final = project_name
+176. 
+177.     @overload
+178.     def __call__(
+179.         self,
+180.         function: _F,
+181.         hookwrapper: bool = ...,
+182.         optionalhook: bool = ...,
+183.         tryfirst: bool = ...,
+184.         trylast: bool = ...,
+185.         specname: str | None = ...,
+186.         wrapper: bool = ...,
+187.     ) -> _F: ...
+188. 
+189.     @overload  # noqa: F811
+190.     def __call__(  # noqa: F811
+191.         self,
+192.         function: None = ...,
+193.         hookwrapper: bool = ...,
+194.         optionalhook: bool = ...,
+195.         tryfirst: bool = ...,
+196.         trylast: bool = ...,
+197.         specname: str | None = ...,
+198.         wrapper: bool = ...,
+199.     ) -> Callable[[_F], _F]: ...
+200. 
+201.     def __call__(  # noqa: F811
+202.         self,
+203.         function: _F | None = None,
+204.         hookwrapper: bool = False,
+205.         optionalhook: bool = False,
+206.         tryfirst: bool = False,
+207.         trylast: bool = False,
+208.         specname: str | None = None,
+209.         wrapper: bool = False,
+210.     ) -> _F | Callable[[_F], _F]:
+211.         """If passed a function, directly sets attributes on the function
+212.         which will make it discoverable to :meth:`PluginManager.register`.
+213. 
+214.         If passed no function, returns a decorator which can be applied to a
+215.         function later using the attributes supplied.
+216. 
+217.         :param optionalhook:
+218.             If ``True``, a missing matching hook specification will not result
+219.             in an error (by default it is an error if no matching spec is
+220.             found). See :ref:`optionalhook`.
+221. 
+222.         :param tryfirst:
+223.             If ``True``, this hook implementation will run as early as possible
+224.             in the chain of N hook implementations for a specification. See
+225.             :ref:`callorder`.
+226. 
+227.         :param trylast:
+228.             If ``True``, this hook implementation will run as late as possible
+229.             in the chain of N hook implementations for a specification. See
+230.             :ref:`callorder`.
+231. 
+232.         :param wrapper:
+233.             If ``True`` ("new-style hook wrapper"), the hook implementation
+234.             needs to execute exactly one ``yield``. The code before the
+235.             ``yield`` is run early before any non-hook-wrapper function is run.
+236.             The code after the ``yield`` is run after all non-hook-wrapper
+237.             functions have run. The ``yield`` receives the result value of the
+238.             inner calls, or raises the exception of inner calls (including
+239.             earlier hook wrapper calls). The return value of the function
+240.             becomes the return value of the hook, and a raised exception becomes
+241.             the exception of the hook. See :ref:`hookwrapper`.
+242. 
+243.         :param hookwrapper:
+244.             If ``True`` ("old-style hook wrapper"), the hook implementation
+245.             needs to execute exactly one ``yield``. The code before the
+246.             ``yield`` is run early before any non-hook-wrapper function is run.
+247.             The code after the ``yield`` is run after all non-hook-wrapper
+248.             function have run  The ``yield`` receives a :class:`Result` object
+249.             representing the exception or result outcome of the inner calls
+250.             (including earlier hook wrapper calls). This option is mutually
+251.             exclusive with ``wrapper``. See :ref:`old_style_hookwrapper`.
+252. 
+253.         :param specname:
+254.             If provided, the given name will be used instead of the function
+255.             name when matching this hook implementation to a hook specification
+256.             during registration. See :ref:`specname`.
+257. 
+258.         .. versionadded:: 1.2.0
+259.             The ``wrapper`` parameter.
+260.         """
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 35s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/_hooks.py.**
+
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/_hooks.py (lines 261-520)
+
+<details>
+<summary>260 lines</summary>
+
+```
+261. 
+262.         def setattr_hookimpl_opts(func: _F) -> _F:
+263.             opts: HookimplOpts = {
+264.                 "wrapper": wrapper,
+265.                 "hookwrapper": hookwrapper,
+266.                 "optionalhook": optionalhook,
+267.                 "tryfirst": tryfirst,
+268.                 "trylast": trylast,
+269.                 "specname": specname,
+270.             }
+271.             setattr(func, self.project_name + "_impl", opts)
+272.             return func
+273. 
+274.         if function is None:
+275.             return setattr_hookimpl_opts
+276.         else:
+277.             return setattr_hookimpl_opts(function)
+278. 
+279. 
+280. def normalize_hookimpl_opts(opts: HookimplOpts) -> None:
+281.     opts.setdefault("tryfirst", False)
+282.     opts.setdefault("trylast", False)
+283.     opts.setdefault("wrapper", False)
+284.     opts.setdefault("hookwrapper", False)
+285.     opts.setdefault("optionalhook", False)
+286.     opts.setdefault("specname", None)
+287. 
+288. 
+289. _PYPY = hasattr(sys, "pypy_version_info")
+290. 
+291. 
+292. def varnames(func: object) -> tuple[tuple[str, ...], tuple[str, ...]]:
+293.     """Return tuple of positional and keywrord argument names for a function,
+294.     method, class or callable.
+295. 
+296.     In case of a class, its ``__init__`` method is considered.
+297.     For methods the ``self`` parameter is not included.
+298.     """
+299.     if inspect.isclass(func):
+300.         try:
+301.             func = func.__init__
+302.         except AttributeError:  # pragma: no cover - pypy special case
+303.             return (), ()
+304.     elif not inspect.isroutine(func):  # callable object?
+305.         try:
+306.             func = getattr(func, "__call__", func)
+307.         except Exception:  # pragma: no cover - pypy special case
+308.             return (), ()
+309. 
+310.     try:
+311.         # func MUST be a function or method here or we won't parse any args.
+312.         sig = inspect.signature(
+313.             func.__func__ if inspect.ismethod(func) else func  # type:ignore[arg-type]
+314.         )
+315.     except TypeError:  # pragma: no cover
+316.         return (), ()
+317. 
+318.     _valid_param_kinds = (
+319.         inspect.Parameter.POSITIONAL_ONLY,
+320.         inspect.Parameter.POSITIONAL_OR_KEYWORD,
+321.     )
+322.     _valid_params = {
+323.         name: param
+324.         for name, param in sig.parameters.items()
+325.         if param.kind in _valid_param_kinds
+326.     }
+327.     args = tuple(_valid_params)
+328.     defaults = (
+329.         tuple(
+330.             param.default
+331.             for param in _valid_params.values()
+332.             if param.default is not param.empty
+333.         )
+334.         or None
+335.     )
+336. 
+337.     if defaults:
+338.         index = -len(defaults)
+339.         args, kwargs = args[:index], tuple(args[index:])
+340.     else:
+341.         kwargs = ()
+342. 
+343.     # strip any implicit instance arg
+344.     # pypy3 uses "obj" instead of "self" for default dunder methods
+345.     if not _PYPY:
+346.         implicit_names: tuple[str, ...] = ("self",)
+347.     else:  # pragma: no cover
+348.         implicit_names = ("self", "obj")
+349.     if args:
+350.         qualname: str = getattr(func, "__qualname__", "")
+351.         if inspect.ismethod(func) or ("." in qualname and args[0] in implicit_names):
+352.             args = args[1:]
+353. 
+354.     return args, kwargs
+355. 
+356. 
+357. @final
+358. class HookRelay:
+359.     """Hook holder object for performing 1:N hook calls where N is the number
+360.     of registered plugins."""
+361. 
+362.     __slots__ = ("__dict__",)
+363. 
+364.     def __init__(self) -> None:
+365.         """:meta private:"""
+366. 
+367.     if TYPE_CHECKING:
+368. 
+369.         def __getattr__(self, name: str) -> HookCaller: ...
+370. 
+371. 
+372. # Historical name (pluggy<=1.2), kept for backward compatibility.
+373. _HookRelay = HookRelay
+374. 
+375. 
+376. _CallHistory: TypeAlias = list[
+377.     tuple[Mapping[str, object], Callable[[Any], None] | None]
+378. ]
+379. 
+380. 
+381. class HookCaller:
+382.     """A caller of all registered implementations of a hook specification."""
+383. 
+384.     __slots__ = (
+385.         "name",
+386.         "spec",
+387.         "_hookexec",
+388.         "_hookimpls",
+389.         "_call_history",
+390.     )
+391. 
+392.     def __init__(
+393.         self,
+394.         name: str,
+395.         hook_execute: _HookExec,
+396.         specmodule_or_class: _Namespace | None = None,
+397.         spec_opts: HookspecOpts | None = None,
+398.     ) -> None:
+399.         """:meta private:"""
+400.         #: Name of the hook getting called.
+401.         self.name: Final = name
+402.         self._hookexec: Final = hook_execute
+403.         # The hookimpls list. The caller iterates it *in reverse*. Format:
+404.         # 1. trylast nonwrappers
+405.         # 2. nonwrappers
+406.         # 3. tryfirst nonwrappers
+407.         # 4. trylast wrappers
+408.         # 5. wrappers
+409.         # 6. tryfirst wrappers
+410.         self._hookimpls: Final[list[HookImpl]] = []
+411.         self._call_history: _CallHistory | None = None
+412.         # TODO: Document, or make private.
+413.         self.spec: HookSpec | None = None
+414.         if specmodule_or_class is not None:
+415.             assert spec_opts is not None
+416.             self.set_specification(specmodule_or_class, spec_opts)
+417. 
+418.     # TODO: Document, or make private.
+419.     def has_spec(self) -> bool:
+420.         return self.spec is not None
+421. 
+422.     # TODO: Document, or make private.
+423.     def set_specification(
+424.         self,
+425.         specmodule_or_class: _Namespace,
+426.         spec_opts: HookspecOpts,
+427.     ) -> None:
+428.         if self.spec is not None:
+429.             raise ValueError(
+430.                 f"Hook {self.spec.name!r} is already registered "
+431.                 f"within namespace {self.spec.namespace}"
+432.             )
+433.         self.spec = HookSpec(specmodule_or_class, self.name, spec_opts)
+434.         if spec_opts.get("historic"):
+435.             self._call_history = []
+436. 
+437.     def is_historic(self) -> bool:
+438.         """Whether this caller is :ref:`historic <historic>`."""
+439.         return self._call_history is not None
+440. 
+441.     def _remove_plugin(self, plugin: _Plugin) -> None:
+442.         """Remove all hook implementations registered by the given plugin."""
+443.         remaining = [impl for impl in self._hookimpls if impl.plugin != plugin]
+444.         if len(remaining) == len(self._hookimpls):
+445.             raise ValueError(f"plugin {plugin!r} not found")
+446.         self._hookimpls[:] = remaining
+447. 
+448.     def get_hookimpls(self) -> list[HookImpl]:
+449.         """Get all registered hook implementations for this hook."""
+450.         return self._hookimpls.copy()
+451. 
+452.     def _add_hookimpl(self, hookimpl: HookImpl) -> None:
+453.         """Add an implementation to the callback chain."""
+454.         for i, method in enumerate(self._hookimpls):
+455.             if method.hookwrapper or method.wrapper:
+456.                 splitpoint = i
+457.                 break
+458.         else:
+459.             splitpoint = len(self._hookimpls)
+460.         if hookimpl.hookwrapper or hookimpl.wrapper:
+461.             start, end = splitpoint, len(self._hookimpls)
+462.         else:
+463.             start, end = 0, splitpoint
+464. 
+465.         if hookimpl.trylast:
+466.             self._hookimpls.insert(start, hookimpl)
+467.         elif hookimpl.tryfirst:
+468.             self._hookimpls.insert(end, hookimpl)
+469.         else:
+470.             # find last non-tryfirst method
+471.             i = end - 1
+472.             while i >= start and self._hookimpls[i].tryfirst:
+473.                 i -= 1
+474.             self._hookimpls.insert(i + 1, hookimpl)
+475. 
+476.     def __repr__(self) -> str:
+477.         return f"<HookCaller {self.name!r}>"
+478. 
+479.     def _verify_all_args_are_provided(self, kwargs: Mapping[str, object]) -> None:
+480.         # This is written to avoid expensive operations when not needed.
+481.         if self.spec:
+482.             for argname in self.spec.argnames:
+483.                 if argname not in kwargs:
+484.                     notincall = ", ".join(
+485.                         repr(argname)
+486.                         for argname in self.spec.argnames
+487.                         # Avoid self.spec.argnames - kwargs.keys()
+488.                         # it doesn't preserve order.
+489.                         if argname not in kwargs.keys()
+490.                     )
+491.                     raise HookCallError(
+492.                         f"Argument(s) {notincall} which are declared in the hookspec "
+493.                         "cannot be found in this hook call"
+494.                     )
+495.                     break
+496.         else:
+497.             # Without a spec, validate against registered implementations
+498.             # to catch wrong call signatures early.
+499.             for impl in self._hookimpls:
+500.                 for argname in impl.argnames:
+501.                     if argname not in kwargs:
+502.                         raise HookCallError(
+503.                             f"hook call must provide argument {argname!r}"
+504.                         )
+505. 
+506.     def __call__(self, **kwargs: object) -> Any:
+507.         """Call the hook.
+508. 
+509.         Only accepts keyword arguments, which should match the hook
+510.         specification.
+511. 
+512.         Returns the result(s) of calling all registered plugins, see
+513.         :ref:`calling`.
+514.         """
+515.         assert not self.is_historic(), (
+516.             "Cannot directly call a historic hook - use call_historic instead."
+517.         )
+518.         self._verify_all_args_are_provided(kwargs)
+519.         firstresult = self.spec.opts.get("firstresult", False) if self.spec else False
+520.         # Copy because plugins may register other plugins during iteration (#438).
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 35s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/_manager.py.**
+
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/_manager.py (lines 1-260)
+
+<details>
+<summary>260 lines</summary>
+
+```
+1. from __future__ import annotations
+2. 
+3. from collections.abc import Callable
+4. from collections.abc import Iterable
+5. from collections.abc import Mapping
+6. from collections.abc import Sequence
+7. import inspect
+8. import types
+9. from typing import Any
+10. from typing import cast
+11. from typing import Final
+12. from typing import TYPE_CHECKING
+13. from typing import TypeAlias
+14. import warnings
+15. 
+16. from . import _tracing
+17. from ._callers import _multicall
+18. from ._hooks import _HookImplFunction
+19. from ._hooks import _Namespace
+20. from ._hooks import _Plugin
+21. from ._hooks import _SubsetHookCaller
+22. from ._hooks import HookCaller
+23. from ._hooks import HookImpl
+24. from ._hooks import HookimplOpts
+25. from ._hooks import HookRelay
+26. from ._hooks import HookspecOpts
+27. from ._hooks import normalize_hookimpl_opts
+28. from ._result import Result
+29. 
+30. 
+31. if TYPE_CHECKING:
+32.     # importtlib.metadata import is slow, defer it.
+33.     import importlib.metadata
+34. 
+35. 
+36. _BeforeTrace: TypeAlias = Callable[[str, Sequence[HookImpl], Mapping[str, Any]], None]
+37. _AfterTrace: TypeAlias = Callable[
+38.     [Result[Any], str, Sequence[HookImpl], Mapping[str, Any]], None
+39. ]
+40. 
+41. 
+42. def _warn_for_function(warning: Warning, function: Callable[..., object]) -> None:
+43.     func = cast(types.FunctionType, function)
+44.     warnings.warn_explicit(
+45.         warning,
+46.         type(warning),
+47.         lineno=func.__code__.co_firstlineno,
+48.         filename=func.__code__.co_filename,
+49.     )
+50. 
+51. 
+52. class PluginValidationError(Exception):
+53.     """Plugin failed validation.
+54. 
+55.     :param plugin: The plugin which failed validation.
+56.     :param message: Error message.
+57.     """
+58. 
+59.     def __init__(self, plugin: _Plugin, message: str) -> None:
+60.         super().__init__(message)
+61.         #: The plugin which failed validation.
+62.         self.plugin = plugin
+63. 
+64. 
+65. class DistFacade:
+66.     """Emulate a pkg_resources Distribution"""
+67. 
+68.     def __init__(self, dist: importlib.metadata.Distribution) -> None:
+69.         self._dist = dist
+70. 
+71.     @property
+72.     def project_name(self) -> str:
+73.         name: str = self.metadata["name"]
+74.         return name
+75. 
+76.     def __getattr__(self, attr: str, default: Any | None = None) -> Any:
+77.         return getattr(self._dist, attr, default)
+78. 
+79.     def __dir__(self) -> list[str]:
+80.         return sorted(dir(self._dist) + ["_dist", "project_name"])
+81. 
+82. 
+83. class PluginManager:
+84.     """Core class which manages registration of plugin objects and 1:N hook
+85.     calling.
+86. 
+87.     You can register new hooks by calling :meth:`add_hookspecs(module_or_class)
+88.     <PluginManager.add_hookspecs>`.
+89. 
+90.     You can register plugin objects (which contain hook implementations) by
+91.     calling :meth:`register(plugin) <PluginManager.register>`.
+92. 
+93.     For debugging purposes you can call :meth:`PluginManager.enable_tracing`
+94.     which will subsequently send debug information to the trace helper.
+95. 
+96.     :param project_name:
+97.         The short project name. Prefer snake case. Make sure it's unique!
+98.     """
+99. 
+100.     def __init__(self, project_name: str) -> None:
+101.         #: The project name.
+102.         self.project_name: Final = project_name
+103.         self._name2plugin: Final[dict[str, _Plugin]] = {}
+104.         self._plugin_distinfo: Final[list[tuple[_Plugin, DistFacade]]] = []
+105.         #: The "hook relay", used to call a hook on all registered plugins.
+106.         #: See :ref:`calling`.
+107.         self.hook: Final = HookRelay()
+108.         #: The tracing entry point. See :ref:`tracing`.
+109.         self.trace: Final[_tracing.TagTracerSub] = _tracing.TagTracer().get(
+110.             "pluginmanage"
+111.         )
+112.         self._inner_hookexec = _multicall
+113. 
+114.     def _hookexec(
+115.         self,
+116.         hook_name: str,
+117.         methods: Sequence[HookImpl],
+118.         kwargs: Mapping[str, object],
+119.         firstresult: bool,
+120.     ) -> object | list[object]:
+121.         # called from all hookcaller instances.
+122.         # enable_tracing will set its own wrapping function at self._inner_hookexec
+123.         return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+124. 
+125.     def register(self, plugin: _Plugin, name: str | None = None) -> str | None:
+126.         """Register a plugin and return its name.
+127. 
+128.         :param name:
+129.             The name under which to register the plugin. If not specified, a
+130.             name is generated using :func:`get_canonical_name`.
+131. 
+132.         :returns:
+133.             The plugin name. If the name is blocked from registering, returns
+134.             ``None``.
+135. 
+136.         If the plugin is already registered, raises a :exc:`ValueError`.
+137.         """
+138.         plugin_name = name or self.get_canonical_name(plugin)
+139. 
+140.         if plugin_name in self._name2plugin:
+141.             if self._name2plugin.get(plugin_name, -1) is None:
+142.                 return None  # blocked plugin, return None to indicate no registration
+143.             raise ValueError(
+144.                 "Plugin name already registered: "
+145.                 f"{plugin_name}={plugin}\n{self._name2plugin}"
+146.             )
+147. 
+148.         if plugin in self._name2plugin.values():
+149.             raise ValueError(
+150.                 "Plugin already registered under a different name: "
+151.                 f"{plugin_name}={plugin}\n{self._name2plugin}"
+152.             )
+153. 
+154.         # XXX if an error happens we should make sure no state has been
+155.         # changed at point of return
+156.         self._name2plugin[plugin_name] = plugin
+157. 
+158.         # register matching hook implementations of the plugin
+159.         for name in dir(plugin):
+160.             hookimpl_opts = self.parse_hookimpl_opts(plugin, name)
+161.             if hookimpl_opts is not None:
+162.                 normalize_hookimpl_opts(hookimpl_opts)
+163.                 method: _HookImplFunction[object] = getattr(plugin, name)
+164.                 hookimpl = HookImpl(plugin, plugin_name, method, hookimpl_opts)
+165.                 name = hookimpl_opts.get("specname") or name
+166.                 hook: HookCaller | None = getattr(self.hook, name, None)
+167.                 if hook is None:
+168.                     hook = HookCaller(name, self._hookexec)
+169.                     setattr(self.hook, name, hook)
+170.                 elif hook.has_spec():
+171.                     self._verify_hook(hook, hookimpl)
+172.                     hook._maybe_apply_history(hookimpl)
+173.                 hook._add_hookimpl(hookimpl)
+174.         return plugin_name
+175. 
+176.     def parse_hookimpl_opts(self, plugin: _Plugin, name: str) -> HookimplOpts | None:
+177.         """Try to obtain a hook implementation from an item with the given name
+178.         in the given plugin which is being searched for hook impls.
+179. 
+180.         :returns:
+181.             The parsed hookimpl options, or None to skip the given item.
+182. 
+183.         This method can be overridden by ``PluginManager`` subclasses to
+184.         customize how hook implementation are picked up. By default, returns the
+185.         options for items decorated with :class:`HookimplMarker`.
+186.         """
+187.         method: object = getattr(plugin, name)
+188.         if not inspect.isroutine(method):
+189.             return None
+190.         try:
+191.             res: HookimplOpts | None = getattr(
+192.                 method, self.project_name + "_impl", None
+193.             )
+194.         except Exception:  # pragma: no cover
+195.             res = {}  # type: ignore[assignment] #pragma: no cover
+196.         if res is not None and not isinstance(res, dict):
+197.             # false positive
+198.             res = None  # type:ignore[unreachable] #pragma: no cover
+199.         return res
+200. 
+201.     def unregister(
+202.         self, plugin: _Plugin | None = None, name: str | None = None
+203.     ) -> Any | None:
+204.         """Unregister a plugin and all of its hook implementations.
+205. 
+206.         The plugin can be specified either by the plugin object or the plugin
+207.         name. If both are specified, they must agree.
+208. 
+209.         Returns the unregistered plugin, or ``None`` if not found.
+210.         """
+211.         if name is None:
+212.             assert plugin is not None, "one of name or plugin needs to be specified"
+213.             name = self.get_name(plugin)
+214.             assert name is not None, "plugin is not registered"
+215. 
+216.         if plugin is None:
+217.             plugin = self.get_plugin(name)
+218.             # A blocked name has value None; distinguish from "not found".
+219.             if plugin is None and not self.is_blocked(name):
+220.                 return None
+221.             if plugin is None:
+222.                 # Blocked but no real plugin to unregister.
+223.                 return None
+224. 
+225.         hookcallers = self.get_hookcallers(plugin)
+226.         if hookcallers:
+227.             for hookcaller in hookcallers:
+228.                 hookcaller._remove_plugin(plugin)
+229. 
+230.         # Only delete the registry entry if it holds a real plugin,
+231.         # not the None sentinel used for blocking.
+232.         if name in self._name2plugin and self._name2plugin[name] is not None:
+233.             del self._name2plugin[name]
+234. 
+235.         return plugin
+236. 
+237.     def set_blocked(self, name: str) -> None:
+238.         """Block registrations of the given name, unregister if already registered."""
+239.         self.unregister(name=name)
+240.         self._name2plugin[name] = None
+241. 
+242.     def is_blocked(self, name: str) -> bool:
+243.         """Return whether the given plugin name is blocked."""
+244.         return name in self._name2plugin and self._name2plugin[name] is None
+245. 
+246.     def unblock(self, name: str) -> bool:
+247.         """Unblocks a name.
+248. 
+249.         Returns whether the name was actually blocked.
+250.         """
+251.         if self._name2plugin.get(name, -1) is None:
+252.             del self._name2plugin[name]
+253.             return True
+254.         return False
+255. 
+256.     def add_hookspecs(self, module_or_class: _Namespace) -> None:
+257.         """Add new hook specifications defined in the given ``module_or_class``.
+258. 
+259.         Functions are recognized as hook specifications if they have been
+260.         decorated with a matching :class:`HookspecMarker`.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 35s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/_manager.py.**
+
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/_manager.py (lines 261-520)
+
+<details>
+<summary>260 lines</summary>
+
+```
+261.         """
+262.         names = []
+263.         for name in dir(module_or_class):
+264.             spec_opts = self.parse_hookspec_opts(module_or_class, name)
+265.             if spec_opts is not None:
+266.                 hc: HookCaller | None = getattr(self.hook, name, None)
+267.                 if hc is None:
+268.                     hc = HookCaller(name, self._hookexec, module_or_class, spec_opts)
+269.                     setattr(self.hook, name, hc)
+270.                 else:
+271.                     # Plugins registered this hook without knowing the spec.
+272.                     hc.set_specification(module_or_class, spec_opts)
+273.                     for hookfunction in hc.get_hookimpls():
+274.                         self._verify_hook(hc, hookfunction)
+275.                 names.append(name)
+276. 
+277.         if not names:
+278.             raise ValueError(
+279.                 f"did not find any {self.project_name!r} hooks in {module_or_class!r}"
+280.             )
+281. 
+282.     def parse_hookspec_opts(
+283.         self, module_or_class: _Namespace, name: str
+284.     ) -> HookspecOpts | None:
+285.         """Try to obtain a hook specification from an item with the given name
+286.         in the given module or class which is being searched for hook specs.
+287. 
+288.         :returns:
+289.             The parsed hookspec options for defining a hook, or None to skip the
+290.             given item.
+291. 
+292.         This method can be overridden by ``PluginManager`` subclasses to
+293.         customize how hook specifications are picked up. By default, returns the
+294.         options for items decorated with :class:`HookspecMarker`.
+295.         """
+296.         method = getattr(module_or_class, name)
+297.         opts: HookspecOpts | None = getattr(method, self.project_name + "_spec", None)
+298.         return opts
+299. 
+300.     def get_plugins(self) -> set[Any]:
+301.         """Return a set of all registered plugin objects."""
+302.         return {x for x in self._name2plugin.values() if x is not None}
+303. 
+304.     def is_registered(self, plugin: _Plugin) -> bool:
+305.         """Return whether the plugin is already registered."""
+306.         return any(plugin == val for val in self._name2plugin.values())
+307. 
+308.     def get_canonical_name(self, plugin: _Plugin) -> str:
+309.         """Return a canonical name for a plugin object.
+310. 
+311.         Note that a plugin may be registered under a different name
+312.         specified by the caller of :meth:`register(plugin, name) <register>`.
+313.         To obtain the name of a registered plugin use :meth:`get_name(plugin)
+314.         <get_name>` instead.
+315.         """
+316.         name: str | None = getattr(plugin, "__name__", None)
+317.         return name or str(id(plugin))
+318. 
+319.     def get_plugin(self, name: str) -> Any | None:
+320.         """Return the plugin registered under the given name, if any."""
+321.         return self._name2plugin.get(name)
+322. 
+323.     def has_plugin(self, name: str) -> bool:
+324.         """Return whether a plugin with the given name is registered."""
+325.         return self.get_plugin(name) is not None
+326. 
+327.     def get_name(self, plugin: _Plugin) -> str | None:
+328.         """Return the name the plugin is registered under, or ``None`` if
+329.         is isn't."""
+330.         for name, val in self._name2plugin.items():
+331.             if plugin == val:
+332.                 return name
+333.         return None
+334. 
+335.     def _verify_hook(self, hook: HookCaller, hookimpl: HookImpl) -> None:
+336.         if hook.is_historic() and (hookimpl.hookwrapper or hookimpl.wrapper):
+337.             raise PluginValidationError(
+338.                 hookimpl.plugin,
+339.                 f"Plugin {hookimpl.plugin_name!r}\nhook {hook.name!r}\n"
+340.                 "historic incompatible with yield/wrapper/hookwrapper",
+341.             )
+342. 
+343.         assert hook.spec is not None
+344.         if hook.spec.warn_on_impl:
+345.             _warn_for_function(hook.spec.warn_on_impl, hookimpl.function)
+346. 
+347.         # positional arg checking
+348.         notinspec = set(hookimpl.argnames) - set(hook.spec.argnames)
+349.         if notinspec:
+350.             raise PluginValidationError(
+351.                 hookimpl.plugin,
+352.                 f"Plugin {hookimpl.plugin_name!r} for hook {hook.name!r}\n"
+353.                 f"hookimpl definition: {_formatdef(hookimpl.function)}\n"
+354.                 f"Argument(s) {notinspec} are declared in the hookimpl but "
+355.                 "can not be found in the hookspec",
+356.             )
+357. 
+358.         if hook.spec.warn_on_impl_args:
+359.             for hookimpl_argname in hookimpl.argnames:
+360.                 argname_warning = hook.spec.warn_on_impl_args.get(hookimpl_argname)
+361.                 if argname_warning is not None:
+362.                     _warn_for_function(argname_warning, hookimpl.function)
+363. 
+364.         if (
+365.             hookimpl.wrapper or hookimpl.hookwrapper
+366.         ) and not inspect.isgeneratorfunction(hookimpl.function):
+367.             raise PluginValidationError(
+368.                 hookimpl.plugin,
+369.                 f"Plugin {hookimpl.plugin_name!r} for hook {hook.name!r}\n"
+370.                 f"hookimpl definition: {_formatdef(hookimpl.function)}\n"
+371.                 "Declared as wrapper=True or hookwrapper=True "
+372.                 "but function is not a generator function",
+373.             )
+374. 
+375.         if hookimpl.wrapper and hookimpl.hookwrapper:
+376.             raise PluginValidationError(
+377.                 hookimpl.plugin,
+378.                 f"Plugin {hookimpl.plugin_name!r} for hook {hook.name!r}\n"
+379.                 f"hookimpl definition: {_formatdef(hookimpl.function)}\n"
+380.                 "The wrapper=True and hookwrapper=True options are mutually exclusive",
+381.             )
+382. 
+383.     def check_pending(self) -> None:
+384.         """Verify that all hooks which have not been verified against a
+385.         hook specification are optional, otherwise raise
+386.         :exc:`PluginValidationError`."""
+387.         for name in self.hook.__dict__:
+388.             if name[0] == "_":
+389.                 continue
+390.             hook: HookCaller = getattr(self.hook, name)
+391.             if not hook.has_spec():
+392.                 for hookimpl in hook.get_hookimpls():
+393.                     if not hookimpl.optionalhook:
+394.                         raise PluginValidationError(
+395.                             hookimpl.plugin,
+396.                             f"unknown hook {name!r} in plugin {hookimpl.plugin!r}",
+397.                         )
+398. 
+399.     def load_setuptools_entrypoints(self, group: str, name: str | None = None) -> int:
+400.         """Load modules from querying the specified setuptools ``group``.
+401. 
+402.         :param group:
+403.             Entry point group to load plugins.
+404.         :param name:
+405.             If given, loads only plugins with the given ``name``.
+406. 
+407.         :return:
+408.             The number of plugins loaded by this call.
+409.         """
+410.         import importlib.metadata
+411. 
+412.         count = 0
+413.         for dist in list(importlib.metadata.distributions()):
+414.             for ep in dist.entry_points:
+415.                 if (
+416.                     ep.group != group
+417.                     or (name is not None and ep.name != name)
+418.                     # already registered
+419.                     or self.get_plugin(ep.name)
+420.                     or self.is_blocked(ep.name)
+421.                 ):
+422.                     continue
+423.                 plugin = ep.load()
+424.                 self.register(plugin, name=ep.name)
+425.                 self._plugin_distinfo.append((plugin, DistFacade(dist)))
+426.                 count += 1
+427.         return count
+428. 
+429.     def list_plugin_distinfo(self) -> list[tuple[_Plugin, DistFacade]]:
+430.         """Return a list of (plugin, distinfo) pairs for all
+431.         setuptools-registered plugins."""
+432.         return list(self._plugin_distinfo)
+433. 
+434.     def list_name_plugin(self) -> list[tuple[str, _Plugin]]:
+435.         """Return a list of (name, plugin) pairs for all registered plugins."""
+436.         return list(self._name2plugin.items())
+437. 
+438.     def get_hookcallers(self, plugin: _Plugin) -> list[HookCaller] | None:
+439.         """Get all hook callers for the specified plugin.
+440. 
+441.         :returns:
+442.             The hook callers, or ``None`` if ``plugin`` is not registered in
+443.             this plugin manager.
+444.         """
+445.         if self.get_name(plugin) is None:
+446.             return None
+447.         hookcallers = []
+448.         for hookcaller in self.hook.__dict__.values():
+449.             if any(impl.plugin is plugin for impl in hookcaller.get_hookimpls()):
+450.                 hookcallers.append(hookcaller)
+451.         return hookcallers
+452. 
+453.     def add_hookcall_monitoring(
+454.         self, before: _BeforeTrace, after: _AfterTrace
+455.     ) -> Callable[[], None]:
+456.         """Add before/after tracing functions for all hooks.
+457. 
+458.         Returns an undo function which, when called, removes the added tracers.
+459. 
+460.         ``before(hook_name, hook_impls, kwargs)`` will be called ahead
+461.         of all hook calls and receive a hookcaller instance, a list
+462.         of HookImpl instances and the keyword arguments for the hook call.
+463. 
+464.         ``after(outcome, hook_name, hook_impls, kwargs)`` receives the
+465.         same arguments as ``before`` but also a :class:`~pluggy.Result` object
+466.         which represents the result of the overall hook call.
+467.         """
+468.         oldcall = self._inner_hookexec
+469. 
+470.         def traced_hookexec(
+471.             hook_name: str,
+472.             hook_impls: Sequence[HookImpl],
+473.             caller_kwargs: Mapping[str, object],
+474.             firstresult: bool,
+475.         ) -> object | list[object]:
+476.             before(hook_name, hook_impls, caller_kwargs)
+477.             outcome = Result.from_call(
+478.                 lambda: oldcall(hook_name, hook_impls, caller_kwargs, firstresult)
+479.             )
+480.             after(outcome, hook_name, hook_impls, caller_kwargs)
+481.             return outcome.get_result()
+482. 
+483.         self._inner_hookexec = traced_hookexec
+484. 
+485.         def undo() -> None:
+486.             self._inner_hookexec = oldcall
+487. 
+488.         return undo
+489. 
+490.     def enable_tracing(self) -> Callable[[], None]:
+491.         """Enable tracing of hook calls.
+492. 
+493.         Returns an undo function which, when called, removes the added tracing.
+494.         """
+495.         hooktrace = self.trace.root.get("hook")
+496. 
+497.         def before(
+498.             hook_name: str, methods: Sequence[HookImpl], kwargs: Mapping[str, object]
+499.         ) -> None:
+500.             hooktrace.root.indent += 1
+501.             hooktrace(hook_name, kwargs)
+502. 
+503.         def after(
+504.             outcome: Result[object],
+505.             hook_name: str,
+506.             methods: Sequence[HookImpl],
+507.             kwargs: Mapping[str, object],
+508.         ) -> None:
+509.             if outcome.exception is None:
+510.                 hooktrace("finish", hook_name, "-->", outcome.get_result())
+511.             hooktrace.root.indent -= 1
+512. 
+513.         return self.add_hookcall_monitoring(before, after)
+514. 
+515.     def subset_hook_caller(
+516.         self, name: str, remove_plugins: Iterable[_Plugin]
+517.     ) -> HookCaller:
+518.         """Return a proxy :class:`~pluggy.HookCaller` instance for the named
+519.         method which manages calls to all registered plugins except the ones
+520.         from remove_plugins."""
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 51s</sub>
+
+### 💬 Copilot
+
+I found a likely regression point: `HookCaller.__call__` now pre-validates against the full hookspec and raises before dispatch. I’m checking for the intended legacy warning path so the fix matches prior behavior exactly.
+
+---
+
+<sub>⏱️ 51s</sub>
+
+### ✅ `rg`
+
+**cannot be found in this hook call|not all arguments are provided|warnings.warn\(|PluggyWarning|DeprecationWarning|HookCallError\(**
+
+"cannot be found in this hook call|not all arguments are provided|warnings.warn\(|PluggyWarning|DeprecationWarning|HookCallError\(" in *.{py,rst,md}
+
+<details>
+<summary>21 matches</summary>
+
+```
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/testing/test_details.py:76:    warning = DeprecationWarning("foo is deprecated")
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/testing/test_details.py:91:    with pytest.warns(DeprecationWarning) as records:
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/testing/test_details.py:100:    warning1 = DeprecationWarning("old1 is deprecated")
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/testing/test_details.py:101:    warning2 = DeprecationWarning("old2 is deprecated")
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/testing/test_details.py:121:    with pytest.warns(DeprecationWarning) as records:
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/CHANGELOG.rst:457:- fix incorrect ``getattr``  of ``DeprecationWarning`` from the ``warnings``
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/_result.py:20:class HookCallError(Exception):
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/_warnings.py:4:class PluggyWarning(UserWarning):
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/_warnings.py:11:class PluggyTeardownRaisedWarning(PluggyWarning):
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/docs/api_reference.rst:32:.. autoclass:: pluggy.HookCallError()
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/docs/api_reference.rst:57:.. autoclass:: pluggy.PluggyWarning()
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/_hooks.py:491:                    raise HookCallError(
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/_hooks.py:493:                        "cannot be found in this hook call"
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/_hooks.py:502:                        raise HookCallError(
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/_hooks.py:575:                    raise HookCallError(
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/__init__.py:14:    "PluggyWarning",
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/__init__.py:29:from ._warnings import PluggyWarning
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/_callers.py:79:    warnings.warn(PluggyTeardownRaisedWarning(msg), stacklevel=6)
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/_callers.py:102:                raise HookCallError(
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/docs/index.rst:662:        warn_on_impl=DeprecationWarning("old_hook is deprecated and will be removed soon")
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/docs/index.rst:677:            "lousy_arg": DeprecationWarning(
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 52s</sub>
+
+### ✅ `bash`
+
+**Search git history for arg validation**
+
+$ cd /tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo && git --no-pager log -S"cannot be found in this hook call" -- src/pluggy/_hooks.py && printf '\n---\n' && git --no-pager log -S"hook call must provide argument" -- src/pluggy/_hooks.py src/pluggy/_callers.py
+
+<details>
+<summary>10 lines</summary>
+
+```
+commit 45d39115f830a69b749fbd17de2579595a9e8afc
+Author: Copilot CLI <copilot-cli@github.com>
+Date:   Mon Apr 27 10:34:31 2026 +0000
+
+    Initial commit
+
+---
+commit 45d39115f830a69b749fbd17de2579595a9e8afc
+Author: Copilot CLI <copilot-cli@github.com>
+Date:   Mon Apr 27 10:34:31 2026 +0000
+
+    Initial commit
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 51s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/_result.py.**
+
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/_result.py
+
+<details>
+<summary>108 lines</summary>
+
+```
+1. """
+2. Hook wrapper "result" utilities.
+3. """
+4. 
+5. from __future__ import annotations
+6. 
+7. from collections.abc import Callable
+8. from types import TracebackType
+9. from typing import cast
+10. from typing import final
+11. from typing import Generic
+12. from typing import TypeAlias
+13. from typing import TypeVar
+14. 
+15. 
+16. _ExcInfo: TypeAlias = tuple[type[BaseException], BaseException, TracebackType | None]
+17. ResultType = TypeVar("ResultType")
+18. 
+19. 
+20. class HookCallError(Exception):
+21.     """Hook was called incorrectly."""
+22. 
+23. 
+24. @final
+25. class Result(Generic[ResultType]):
+26.     """An object used to inspect and set the result in a :ref:`hook wrapper
+27.     <hookwrappers>`."""
+28. 
+29.     __slots__ = ("_result", "_exception", "_traceback")
+30. 
+31.     def __init__(
+32.         self,
+33.         result: ResultType | None,
+34.         exception: BaseException | None,
+35.     ) -> None:
+36.         """:meta private:"""
+37.         self._result = result
+38.         self._exception = exception
+39.         # Exception __traceback__ is mutable, this keeps the original.
+40.         self._traceback = exception.__traceback__ if exception is not None else None
+41. 
+42.     @property
+43.     def excinfo(self) -> _ExcInfo | None:
+44.         """:meta private:"""
+45.         exc = self._exception
+46.         if exc is None:
+47.             return None
+48.         else:
+49.             return (type(exc), exc, self._traceback)
+50. 
+51.     @property
+52.     def exception(self) -> BaseException | None:
+53.         """:meta private:"""
+54.         return self._exception
+55. 
+56.     @classmethod
+57.     def from_call(cls, func: Callable[[], ResultType]) -> Result[ResultType]:
+58.         """:meta private:"""
+59.         __tracebackhide__ = True
+60.         result = exception = None
+61.         try:
+62.             result = func()
+63.         except BaseException as exc:
+64.             exception = exc
+65.         return cls(result, exception)
+66. 
+67.     def force_result(self, result: ResultType) -> None:
+68.         """Force the result(s) to ``result``.
+69. 
+70.         If the hook was marked as a ``firstresult`` a single value should
+71.         be set, otherwise set a (modified) list of results. Any exceptions
+72.         found during invocation will be deleted.
+73. 
+74.         This overrides any previous result or exception.
+75.         """
+76.         self._result = result
+77.         self._exception = None
+78.         self._traceback = None
+79. 
+80.     def force_exception(self, exception: BaseException) -> None:
+81.         """Force the result to fail with ``exception``.
+82. 
+83.         This overrides any previous result or exception.
+84. 
+85.         .. versionadded:: 1.1.0
+86.         """
+87.         self._result = None
+88.         self._exception = exception
+89.         self._traceback = exception.__traceback__ if exception is not None else None
+90. 
+91.     def get_result(self) -> ResultType:
+92.         """Get the result(s) for this hook call.
+93. 
+94.         If the hook was marked as a ``firstresult`` only a single value
+95.         will be returned, otherwise a list of results.
+96.         """
+97.         __tracebackhide__ = True
+98.         exc = self._exception
+99.         tb = self._traceback
+100.         if exc is None:
+101.             return cast(ResultType, self._result)
+102.         else:
+103.             raise exc.with_traceback(tb)
+104. 
+105. 
+106. # Historical name (pluggy<=1.2), kept for backward compatibility.
+107. _Result = Result
+108.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 3s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/_hooks.py.**
+
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/_hooks.py (lines 520-780)
+
+<details>
+<summary>226 lines</summary>
+
+````
+520.         # Copy because plugins may register other plugins during iteration (#438).
+521.         return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+522. 
+523.     def call_historic(
+524.         self,
+525.         result_callback: Callable[[Any], None] | None = None,
+526.         kwargs: Mapping[str, object] | None = None,
+527.     ) -> None:
+528.         """Call the hook with given ``kwargs`` for all registered plugins and
+529.         for all plugins which will be registered afterwards, see
+530.         :ref:`historic`.
+531. 
+532.         :param result_callback:
+533.             If provided, will be called for each non-``None`` result obtained
+534.             from a hook implementation.
+535.         """
+536.         assert self._call_history is not None
+537.         kwargs = kwargs or {}
+538.         self._verify_all_args_are_provided(kwargs)
+539.         self._call_history.append((kwargs, result_callback))
+540.         # Historizing hooks don't return results.
+541.         # Remember firstresult isn't compatible with historic.
+542.         # Copy because plugins may register other plugins during iteration (#438).
+543.         res = self._hookexec(self.name, self._hookimpls.copy(), kwargs, False)
+544.         if result_callback is None:
+545.             return
+546.         if isinstance(res, list):
+547.             for x in res:
+548.                 result_callback(x)
+549. 
+550.     def call_extra(
+551.         self, methods: Sequence[Callable[..., object]], kwargs: Mapping[str, object]
+552.     ) -> Any:
+553.         """Call the hook with some additional temporarily participating
+554.         methods using the specified ``kwargs`` as call parameters, see
+555.         :ref:`call_extra`."""
+556.         assert not self.is_historic(), (
+557.             "Cannot directly call a historic hook - use call_historic instead."
+558.         )
+559.         self._verify_all_args_are_provided(kwargs)
+560.         opts: HookimplOpts = {
+561.             "wrapper": False,
+562.             "hookwrapper": False,
+563.             "optionalhook": False,
+564.             "trylast": False,
+565.             "tryfirst": False,
+566.             "specname": None,
+567.         }
+568.         hookimpls = self._hookimpls.copy()
+569.         for method in methods:
+570.             hookimpl = HookImpl(None, "<temp>", method, opts)
+571.             # Validate extra method arguments against the spec.
+572.             if self.spec is not None:
+573.                 notinspec = set(hookimpl.argnames) - set(self.spec.argnames)
+574.                 if notinspec:
+575.                     raise HookCallError(
+576.                         f"call_extra method {method!r}\n"
+577.                         f"Argument(s) {notinspec} are declared in the extra "
+578.                         "method but cannot be found in the hookspec"
+579.                     )
+580.             # Find last non-tryfirst nonwrapper method.
+581.             i = len(hookimpls) - 1
+582.             while i >= 0 and (
+583.                 # Skip wrappers.
+584.                 (hookimpls[i].hookwrapper or hookimpls[i].wrapper)
+585.                 # Skip tryfirst nonwrappers.
+586.                 or hookimpls[i].tryfirst
+587.             ):
+588.                 i -= 1
+589.             hookimpls.insert(i + 1, hookimpl)
+590.         firstresult = self.spec.opts.get("firstresult", False) if self.spec else False
+591.         return self._hookexec(self.name, hookimpls, kwargs, firstresult)
+592. 
+593.     def _maybe_apply_history(self, method: HookImpl) -> None:
+594.         """Apply call history to a new hookimpl if it is marked as historic."""
+595.         if self.is_historic():
+596.             assert self._call_history is not None
+597.             for kwargs, result_callback in self._call_history:
+598.                 res = self._hookexec(self.name, [method], kwargs, False)
+599.                 if res and result_callback is not None:
+600.                     # XXX: remember firstresult isn't compat with historic
+601.                     assert isinstance(res, list)
+602.                     result_callback(res[0])
+603. 
+604. 
+605. # Historical name (pluggy<=1.2), kept for backward compatibility.
+606. _HookCaller = HookCaller
+607. 
+608. 
+609. class _SubsetHookCaller(HookCaller):
+610.     """A proxy to another HookCaller which manages calls to all registered
+611.     plugins except the ones from remove_plugins."""
+612. 
+613.     # This class is unusual: in inhertits from `HookCaller` so all of
+614.     # the *code* runs in the class, but it delegates all underlying *data*
+615.     # to the original HookCaller.
+616.     # `subset_hook_caller` used to be implemented by creating a full-fledged
+617.     # HookCaller, copying all hookimpls from the original. This had problems
+618.     # with memory leaks (#346) and historic calls (#347), which make a proxy
+619.     # approach better.
+620.     # An alternative implementation is to use a `_getattr__`/`__getattribute__`
+621.     # proxy, however that adds more overhead and is more tricky to implement.
+622. 
+623.     __slots__ = (
+624.         "_orig",
+625.         "_remove_plugins",
+626.     )
+627. 
+628.     def __init__(self, orig: HookCaller, remove_plugins: Set[_Plugin]) -> None:
+629.         self._orig = orig
+630.         self._remove_plugins = remove_plugins
+631.         self.name = orig.name  # type: ignore[misc]
+632.         self._hookexec = orig._hookexec  # type: ignore[misc]
+633. 
+634.     @property  # type: ignore[misc]
+635.     def _hookimpls(self) -> list[HookImpl]:
+636.         return [
+637.             impl
+638.             for impl in self._orig._hookimpls
+639.             if impl.plugin not in self._remove_plugins
+640.         ]
+641. 
+642.     @property
+643.     def spec(self) -> HookSpec | None:  # type: ignore[override]
+644.         return self._orig.spec
+645. 
+646.     @property
+647.     def _call_history(self) -> _CallHistory | None:  # type: ignore[override]
+648.         return self._orig._call_history
+649. 
+650.     def _add_hookimpl(self, hookimpl: HookImpl) -> None:
+651.         raise RuntimeError(
+652.             "_SubsetHookCaller is a read-only proxy; "
+653.             "use the original HookCaller to add hook implementations."
+654.         )
+655. 
+656.     def _remove_plugin(self, plugin: _Plugin) -> None:
+657.         raise RuntimeError(
+658.             "_SubsetHookCaller is a read-only proxy; "
+659.             "use the original HookCaller to remove plugins."
+660.         )
+661. 
+662.     def __repr__(self) -> str:
+663.         return f"<_SubsetHookCaller {self.name!r}>"
+664. 
+665. 
+666. @final
+667. class HookImpl:
+668.     """A hook implementation in a :class:`HookCaller`."""
+669. 
+670.     __slots__ = (
+671.         "function",
+672.         "argnames",
+673.         "kwargnames",
+674.         "plugin",
+675.         "opts",
+676.         "plugin_name",
+677.         "wrapper",
+678.         "hookwrapper",
+679.         "optionalhook",
+680.         "tryfirst",
+681.         "trylast",
+682.     )
+683. 
+684.     def __init__(
+685.         self,
+686.         plugin: _Plugin,
+687.         plugin_name: str,
+688.         function: _HookImplFunction[object],
+689.         hook_impl_opts: HookimplOpts,
+690.     ) -> None:
+691.         """:meta private:"""
+692.         #: The hook implementation function.
+693.         self.function: Final = function
+694.         argnames, kwargnames = varnames(self.function)
+695.         #: The positional parameter names of ``function```.
+696.         self.argnames: Final = argnames
+697.         #: The keyword parameter names of ``function```.
+698.         self.kwargnames: Final = kwargnames
+699.         #: The plugin which defined this hook implementation.
+700.         self.plugin: Final = plugin
+701.         #: The :class:`HookimplOpts` used to configure this hook implementation.
+702.         self.opts: Final = hook_impl_opts
+703.         #: The name of the plugin which defined this hook implementation.
+704.         self.plugin_name: Final = plugin_name
+705.         #: Whether the hook implementation is a :ref:`wrapper <hookwrapper>`.
+706.         self.wrapper: Final = hook_impl_opts["wrapper"]
+707.         #: Whether the hook implementation is an :ref:`old-style wrapper
+708.         #: <old_style_hookwrappers>`.
+709.         self.hookwrapper: Final = hook_impl_opts["hookwrapper"]
+710.         #: Whether validation against a hook specification is :ref:`optional
+711.         #: <optionalhook>`.
+712.         self.optionalhook: Final = hook_impl_opts["optionalhook"]
+713.         #: Whether to try to order this hook implementation :ref:`first
+714.         #: <callorder>`.
+715.         self.tryfirst: Final = hook_impl_opts["tryfirst"]
+716.         #: Whether to try to order this hook implementation :ref:`last
+717.         #: <callorder>`.
+718.         self.trylast: Final = hook_impl_opts["trylast"]
+719. 
+720.     def __repr__(self) -> str:
+721.         return f"<HookImpl plugin_name={self.plugin_name!r}, plugin={self.plugin!r}>"
+722. 
+723. 
+724. @final
+725. class HookSpec:
+726.     __slots__ = (
+727.         "namespace",
+728.         "function",
+729.         "name",
+730.         "argnames",
+731.         "kwargnames",
+732.         "opts",
+733.         "warn_on_impl",
+734.         "warn_on_impl_args",
+735.     )
+736. 
+737.     def __init__(self, namespace: _Namespace, name: str, opts: HookspecOpts) -> None:
+738.         self.namespace = namespace
+739.         self.function: Callable[..., object] = getattr(namespace, name)
+740.         self.name = name
+741.         self.argnames, self.kwargnames = varnames(self.function)
+742.         self.opts = opts
+743.         self.warn_on_impl = opts.get("warn_on_impl")
+744.         self.warn_on_impl_args = opts.get("warn_on_impl_args")
+745.
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 4s</sub>
+
+### ✅ `bash`
+
+**Run failing targeted tests in container**
+
+$ docker exec bugbash-e5e7b381 bash -lc 'cd /repo && python3 -m pytest testing/test_details.py::test_not_all_arguments_are_provided_issues_a_warning testing/test_pluginmanager.py::test_call_with_too_few_args -xvs'
+
+<details>
+<summary>71 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-9.0.3, pluggy-0.1.dev1+g2a7fa51bb -- /usr/local/bin/python3
+cachedir: .pytest_cache
+benchmark: 5.2.3 (defaults: timer=time.perf_counter disable_gc=False min_rounds=5 min_time=0.000005 max_time=1.0 calibration_precision=10 warmup=False warmup_iterations=100000)
+rootdir: /repo
+configfile: tox.ini
+plugins: benchmark-5.2.3
+collecting ... collected 2 items
+
+testing/test_details.py::test_not_all_arguments_are_provided_issues_a_warning FAILED
+
+=================================== FAILURES ===================================
+_____________ test_not_all_arguments_are_provided_issues_a_warning _____________
+
+pm = <pluggy._manager.PluginManager object at 0x7ed6964137c0>
+
+    def test_not_all_arguments_are_provided_issues_a_warning(pm: PluginManager) -> None:
+        """Calling a hook without providing all arguments specified in
+        the hook spec issues a warning."""
+    
+        class Spec:
+            @hookspec
+            def hello(self, arg1, arg2):
+                pass  # pragma: no cover
+    
+            @hookspec(historic=True)
+            def herstory(self, arg1, arg2):
+                pass  # pragma: no cover
+    
+        pm.add_hookspecs(Spec)
+    
+        with pytest.warns(UserWarning, match=r"'arg1', 'arg2'.*cannot be found.*$"):
+>           pm.hook.hello()
+
+testing/test_details.py:171: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/pluggy/_hooks.py:518: in __call__
+    self._verify_all_args_are_provided(kwargs)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <HookCaller 'hello'>, kwargs = {}
+
+    def _verify_all_args_are_provided(self, kwargs: Mapping[str, object]) -> None:
+        # This is written to avoid expensive operations when not needed.
+        if self.spec:
+            for argname in self.spec.argnames:
+                if argname not in kwargs:
+                    notincall = ", ".join(
+                        repr(argname)
+                        for argname in self.spec.argnames
+                        # Avoid self.spec.argnames - kwargs.keys()
+                        # it doesn't preserve order.
+                        if argname not in kwargs.keys()
+                    )
+>                   raise HookCallError(
+                        f"Argument(s) {notincall} which are declared in the hookspec "
+                        "cannot be found in this hook call"
+                    )
+E                   pluggy._result.HookCallError: Argument(s) 'arg1', 'arg2' which are declared in the hookspec cannot be found in this hook call
+
+src/pluggy/_hooks.py:491: HookCallError
+
+During handling of the above exception, another exception occurred:
+
+pm = <pluggy._manager.PluginManager object at 0x7ed6964137c0>
+
+    def test_not_all_arguments_are_provided_issues_a_warning(pm: PluginManager) -> None:
+        """Calling a hook without providing all arguments specified in
+        the hook spec issues a warning."""
+    
+        class Spec:
+            @hookspec
+            def hello(self, arg1, arg2):
+                pass  # pragma: no cover
+    
+            @hookspec(historic=True)
+            def herstory(self, arg1, arg2):
+                pass  # pragma: no cover
+    
+        pm.add_hookspecs(Spec)
+    
+>       with pytest.warns(UserWarning, match=r"'arg1', 'arg2'.*cannot be found.*$"):
+E       Failed: DID NOT WARN. No warnings of type (<class 'UserWarning'>,) were emitted.
+E        Emitted warnings: [].
+
+testing/test_details.py:170: Failed
+=========================== short test summary info ============================
+FAILED testing/test_details.py::test_not_all_arguments_are_provided_issues_a_warning
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+============================== 1 failed in 0.15s ===============================
+<exited with exit code 1>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 22s</sub>
+
+### 💬 Copilot
+
+The failing test confirms it: the warning path is gone because pre-validation raises too early. I’m reading the two targeted tests now to align the fix with the exact compatibility contract.
+
+---
+
+<sub>⏱️ 1m 22s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/testing/test_details.py.**
+
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/testing/test_details.py (lines 140-210)
+
+<details>
+<summary>71 lines</summary>
+
+```
+140. 
+141.     class Module:
+142.         x: DontTouchMe
+143. 
+144.     module = Module()
+145.     module.x = DontTouchMe()
+146.     with pytest.raises(Exception, match="touch me"):
+147.         module.x.broken
+148. 
+149.     pm = PluginManager(hookspec.project_name)
+150.     # register() would raise an error
+151.     pm.register(module, "donttouch")
+152.     assert pm.get_plugin("donttouch") is module
+153. 
+154. 
+155. def test_not_all_arguments_are_provided_issues_a_warning(pm: PluginManager) -> None:
+156.     """Calling a hook without providing all arguments specified in
+157.     the hook spec issues a warning."""
+158. 
+159.     class Spec:
+160.         @hookspec
+161.         def hello(self, arg1, arg2):
+162.             pass  # pragma: no cover
+163. 
+164.         @hookspec(historic=True)
+165.         def herstory(self, arg1, arg2):
+166.             pass  # pragma: no cover
+167. 
+168.     pm.add_hookspecs(Spec)
+169. 
+170.     with pytest.warns(UserWarning, match=r"'arg1', 'arg2'.*cannot be found.*$"):
+171.         pm.hook.hello()
+172.     with pytest.warns(UserWarning, match=r"'arg2'.*cannot be found.*$"):
+173.         pm.hook.hello(arg1=1)
+174.     with pytest.warns(UserWarning, match=r"'arg1'.*cannot be found.*$"):
+175.         pm.hook.hello(arg2=2)
+176. 
+177.     with pytest.warns(UserWarning, match=r"'arg1', 'arg2'.*cannot be found.*$"):
+178.         pm.hook.hello.call_extra([], kwargs=dict())
+179. 
+180.     with pytest.warns(UserWarning, match=r"'arg1', 'arg2'.*cannot be found.*$"):
+181.         pm.hook.herstory.call_historic(kwargs=dict())
+182. 
+183. 
+184. def test_repr() -> None:
+185.     class Plugin:
+186.         @hookimpl
+187.         def myhook(self):
+188.             raise NotImplementedError()
+189. 
+190.     pm = PluginManager(hookspec.project_name)
+191. 
+192.     plugin = Plugin()
+193.     pname = pm.register(plugin)
+194.     assert repr(pm.hook.myhook.get_hookimpls()[0]) == (
+195.         f"<HookImpl plugin_name={pname!r}, plugin={plugin!r}>"
+196.     )
+197. 
+198. 
+199. def test_dist_facade_list_attributes() -> None:
+200.     from pluggy._manager import DistFacade
+201. 
+202.     fc = DistFacade(distribution("pluggy"))
+203.     res = dir(fc)
+204.     assert res == sorted(res)
+205.     assert set(res) - set(dir(fc._dist)) == {"_dist", "project_name"}
+206. 
+207. 
+208. def test_hookimpl_disallow_invalid_combination() -> None:
+209.     decorator = hookspec(historic=True, firstresult=True)
+210.     with pytest.raises(ValueError, match="cannot have a historic firstresult hook"):
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 22s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/testing/test_pluginmanager.py.**
+
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/testing/test_pluginmanager.py (lines 1-220)
+
+<details>
+<summary>220 lines</summary>
+
+```
+1. """
+2. ``PluginManager`` unit and public API testing.
+3. """
+4. 
+5. import importlib.metadata
+6. from typing import Any
+7. 
+8. import pytest
+9. 
+10. from pluggy import HookCallError
+11. from pluggy import HookimplMarker
+12. from pluggy import HookspecMarker
+13. from pluggy import PluginManager
+14. from pluggy import PluginValidationError
+15. 
+16. 
+17. hookspec = HookspecMarker("example")
+18. hookimpl = HookimplMarker("example")
+19. 
+20. 
+21. def test_plugin_double_register(pm: PluginManager) -> None:
+22.     """Registering the same plugin more then once isn't allowed"""
+23.     pm.register(42, name="abc")
+24.     with pytest.raises(ValueError):
+25.         pm.register(42, name="abc")
+26.     with pytest.raises(ValueError):
+27.         pm.register(42, name="def")
+28. 
+29. 
+30. def test_pm(pm: PluginManager) -> None:
+31.     """Basic registration with objects"""
+32. 
+33.     class A:
+34.         pass
+35. 
+36.     a1, a2 = A(), A()
+37.     pm.register(a1)
+38.     assert pm.is_registered(a1)
+39.     pm.register(a2, "hello")
+40.     assert pm.is_registered(a2)
+41.     out = pm.get_plugins()
+42.     assert a1 in out
+43.     assert a2 in out
+44.     assert pm.get_plugin("hello") == a2
+45.     assert pm.unregister(a1) == a1
+46.     assert not pm.is_registered(a1)
+47. 
+48.     out2 = pm.list_name_plugin()
+49.     assert len(out2) == 1
+50.     assert out2 == [("hello", a2)]
+51. 
+52. 
+53. def test_has_plugin(pm: PluginManager) -> None:
+54.     class A:
+55.         pass
+56. 
+57.     a1 = A()
+58.     pm.register(a1, "hello")
+59.     assert pm.is_registered(a1)
+60.     assert pm.has_plugin("hello")
+61. 
+62. 
+63. def test_register_dynamic_attr(he_pm: PluginManager) -> None:
+64.     class A:
+65.         def __getattr__(self, name):
+66.             if name[0] != "_":
+67.                 return 42
+68.             raise AttributeError(name)
+69. 
+70.     a = A()
+71.     a.test
+72. 
+73.     he_pm.register(a)
+74.     assert not he_pm.get_hookcallers(a)
+75. 
+76. 
+77. def test_pm_name(pm: PluginManager) -> None:
+78.     class A:
+79.         pass
+80. 
+81.     a1 = A()
+82.     name = pm.register(a1, name="hello")
+83.     assert name == "hello"
+84.     pm.unregister(a1)
+85.     assert pm.get_plugin("hello") is None
+86.     assert not pm.is_registered(a1)
+87.     assert not pm.get_plugins()
+88.     name2 = pm.register(a1, name="hello")
+89.     assert name2 == name
+90.     pm.unregister(name="hello")
+91.     assert pm.get_plugin("hello") is None
+92.     assert not pm.is_registered(a1)
+93.     assert not pm.get_plugins()
+94. 
+95. 
+96. def test_set_blocked(pm: PluginManager) -> None:
+97.     class A:
+98.         pass
+99. 
+100.     a1 = A()
+101.     name = pm.register(a1)
+102.     assert name is not None
+103.     assert pm.is_registered(a1)
+104.     assert not pm.is_blocked(name)
+105.     assert pm.get_plugins() == {a1}
+106. 
+107.     pm.set_blocked(name)
+108.     assert pm.is_blocked(name)
+109.     assert not pm.is_registered(a1)
+110.     assert pm.get_plugins() == set()
+111. 
+112.     pm.set_blocked("somename")
+113.     assert pm.is_blocked("somename")
+114.     assert not pm.register(A(), "somename")
+115.     pm.unregister(name="somename")
+116.     assert pm.is_blocked("somename")
+117.     assert pm.get_plugins() == set()
+118. 
+119.     # Unblock.
+120.     assert not pm.unblock("someothername")
+121.     assert pm.unblock("somename")
+122.     assert not pm.is_blocked("somename")
+123.     assert not pm.unblock("somename")
+124.     assert pm.register(A(), "somename")
+125. 
+126. 
+127. def test_register_mismatch_method(he_pm: PluginManager) -> None:
+128.     class hello:
+129.         @hookimpl
+130.         def he_method_notexists(self):
+131.             pass  # pragma: no cover
+132. 
+133.     plugin = hello()
+134. 
+135.     he_pm.register(plugin)
+136.     with pytest.raises(PluginValidationError) as excinfo:
+137.         he_pm.check_pending()
+138.     assert excinfo.value.plugin is plugin
+139. 
+140. 
+141. def test_register_mismatch_arg(he_pm: PluginManager) -> None:
+142.     class hello:
+143.         @hookimpl
+144.         def he_method1(self, qlwkje):
+145.             pass  # pragma: no cover
+146. 
+147.     plugin = hello()
+148. 
+149.     with pytest.raises(PluginValidationError) as excinfo:
+150.         he_pm.register(plugin)
+151.     assert excinfo.value.plugin is plugin
+152. 
+153. 
+154. def test_register_hookwrapper_not_a_generator_function(he_pm: PluginManager) -> None:
+155.     class hello:
+156.         @hookimpl(hookwrapper=True)
+157.         def he_method1(self):
+158.             pass  # pragma: no cover
+159. 
+160.     plugin = hello()
+161. 
+162.     with pytest.raises(PluginValidationError, match="generator function") as excinfo:
+163.         he_pm.register(plugin)
+164.     assert excinfo.value.plugin is plugin
+165. 
+166. 
+167. def test_register_both_wrapper_and_hookwrapper(he_pm: PluginManager) -> None:
+168.     class hello:
+169.         @hookimpl(wrapper=True, hookwrapper=True)
+170.         def he_method1(self):
+171.             yield  # pragma: no cover
+172. 
+173.     plugin = hello()
+174. 
+175.     with pytest.raises(
+176.         PluginValidationError, match="wrapper.*hookwrapper.*mutually exclusive"
+177.     ) as excinfo:
+178.         he_pm.register(plugin)
+179.     assert excinfo.value.plugin is plugin
+180. 
+181. 
+182. def test_register(pm: PluginManager) -> None:
+183.     class MyPlugin:
+184.         @hookimpl
+185.         def he_method1(self): ...  # pragma: no cover
+186. 
+187.     my = MyPlugin()
+188.     pm.register(my)
+189.     assert pm.get_plugins() == {my}
+190.     my2 = MyPlugin()
+191.     pm.register(my2)
+192.     assert pm.get_plugins() == {my, my2}
+193. 
+194.     assert pm.is_registered(my)
+195.     assert pm.is_registered(my2)
+196.     pm.unregister(my)
+197.     assert not pm.is_registered(my)
+198.     assert pm.get_plugins() == {my2}
+199. 
+200.     with pytest.raises(AssertionError, match=r"not registered"):
+201.         pm.unregister(my)
+202. 
+203. 
+204. def test_unregister_blocked(pm: PluginManager) -> None:
+205.     class Plugin:
+206.         pass
+207. 
+208.     p = Plugin()
+209.     pm.set_blocked("error")
+210.     pm.register(p, "error")
+211.     # bloked plugins can be unregistred many times atm
+212.     pm.unregister(p, "error")
+213.     pm.unregister(p, "error")
+214. 
+215. 
+216. def test_register_unknown_hooks(pm: PluginManager) -> None:
+217.     class Plugin1:
+218.         @hookimpl
+219.         def he_method1(self, arg):
+220.             return arg + 1
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 22s</sub>
+
+### ✅ `rg`
+
+**_verify_all_args_are_provided|call with too few args|cannot be found in this hook call|warns\(UserWarning**
+
+"_verify_all_args_are_provided|call with too few args|cannot be found in this hook call|warns\(UserWarning" in test*.py (testing)
+
+<details>
+<summary>6 matches</summary>
+
+```
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/testing/test_details.py:170:    with pytest.warns(UserWarning, match=r"'arg1', 'arg2'.*cannot be found.*$"):
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/testing/test_details.py:172:    with pytest.warns(UserWarning, match=r"'arg2'.*cannot be found.*$"):
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/testing/test_details.py:174:    with pytest.warns(UserWarning, match=r"'arg1'.*cannot be found.*$"):
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/testing/test_details.py:177:    with pytest.warns(UserWarning, match=r"'arg1', 'arg2'.*cannot be found.*$"):
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/testing/test_details.py:180:    with pytest.warns(UserWarning, match=r"'arg1', 'arg2'.*cannot be found.*$"):
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/testing/test_pluginmanager.py:444:        with pytest.warns(UserWarning):
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 27s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/testing/test_pluginmanager.py.**
+
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/testing/test_pluginmanager.py (lines 420-470)
+
+<details>
+<summary>51 lines</summary>
+
+```
+420.         return arg * 10
+421. 
+422.     out = pm.hook.he_method1.call_extra([he_method1], dict(arg=1))
+423.     assert out == [10]
+424. 
+425. 
+426. def test_call_with_too_few_args(pm: PluginManager) -> None:
+427.     class Hooks:
+428.         @hookspec
+429.         def he_method1(self, arg):
+430.             pass
+431. 
+432.     pm.add_hookspecs(Hooks)
+433. 
+434.     class Plugin1:
+435.         @hookimpl
+436.         def he_method1(self, arg):
+437.             0 / 0
+438. 
+439.     pm.register(Plugin1())
+440.     with pytest.raises(ZeroDivisionError):
+441.         pm.hook.he_method1(arg="works")
+442. 
+443.     with pytest.raises(HookCallError):
+444.         with pytest.warns(UserWarning):
+445.             pm.hook.he_method1()
+446. 
+447. 
+448. def test_subset_hook_caller(pm: PluginManager) -> None:
+449.     class Hooks:
+450.         @hookspec
+451.         def he_method1(self, arg):
+452.             pass
+453. 
+454.     pm.add_hookspecs(Hooks)
+455. 
+456.     out = []
+457. 
+458.     class Plugin1:
+459.         @hookimpl
+460.         def he_method1(self, arg):
+461.             out.append(arg)
+462. 
+463.     class Plugin2:
+464.         @hookimpl
+465.         def he_method1(self, arg):
+466.             out.append(arg * 10)
+467. 
+468.     class PluginNo:
+469.         pass
+470.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 27s</sub>
+
+### ✅ `rg`
+
+**test_call_with_too_few_args**
+
+"test_call_with_too_few_args" in test*.py (testing)
+
+```
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/testing/test_pluginmanager.py:426:def test_call_with_too_few_args(pm: PluginManager) -> None:
+```
+
+
+---
+
+<sub>⏱️ 1m 48s</sub>
+
+### 💬 Copilot
+
+I’ve got the minimal fix: keep strict errors for spec-less calls, but restore the old warning-only behavior when a hookspec exists so dispatch can continue.
+
+---
+
+<sub>⏱️ 1m 48s</sub>
+
+### ✅ `apply_patch`
+
+<details>
+<summary>Arguments</summary>
+
+```json
+"*** Begin Patch\n*** Update File: /tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/_hooks.py\n@@\n from collections.abc import Mapping\n from collections.abc import Sequence\n from collections.abc import Set\n import inspect\n import sys\n+import warnings\n from types import ModuleType\n from typing import Any\n from typing import Final\n from typing import final\n from typing import overload\n@@\n from typing import TYPE_CHECKING\n from typing import TypeAlias\n from typing import TypedDict\n from typing import TypeVar\n from ._result import HookCallError\n from ._result import Result\n+from ._warnings import PluggyWarning\n@@\n     def _verify_all_args_are_provided(self, kwargs: Mapping[str, object]) -> None:\n         # This is written to avoid expensive operations when not needed.\n         if self.spec:\n             for argname in self.spec.argnames:\n                 if argname not in kwargs:\n@@\n-                    raise HookCallError(\n-                        f\"Argument(s) {notincall} which are declared in the hookspec \"\n-                        \"cannot be found in this hook call\"\n-                    )\n+                    warnings.warn(\n+                        PluggyWarning(\n+                            f\"Argument(s) {notincall} which are declared in the hookspec \"\n+                            \"cannot be found in this hook call\"\n+                        ),\n+                        stacklevel=3,\n+                    )\n                     break\n         else:\n             # Without a spec, validate against registered implementations\n             # to catch wrong call signatures early.\n             for impl in self._hookimpls:\n*** End Patch\n"
+```
+
+</details>
+
+```
+Modified 1 file(s): /tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/_hooks.py
+```
+
+
+---
+
+<sub>⏱️ 2m 1s</sub>
+
+### 💬 Copilot
+
+The patch is in. I’m running the focused repro first, then full validation in the container so we don’t miss any compatibility fallout.
+
+---
+
+<sub>⏱️ 2m 2s</sub>
+
+### ✅ `bash`
+
+**Run targeted pytest in container**
+
+$ docker exec bugbash-e5e7b381 bash -lc 'cd /repo && python3 -m pytest testing/test_details.py::test_not_all_arguments_are_provided_issues_a_warning testing/test_pluginmanager.py::test_call_with_too_few_args -xvs'
+
+<details>
+<summary>12 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-9.0.3, pluggy-0.1.dev1+g2a7fa51bb -- /usr/local/bin/python3
+cachedir: .pytest_cache
+benchmark: 5.2.3 (defaults: timer=time.perf_counter disable_gc=False min_rounds=5 min_time=0.000005 max_time=1.0 calibration_precision=10 warmup=False warmup_iterations=100000)
+rootdir: /repo
+configfile: tox.ini
+plugins: benchmark-5.2.3
+collecting ... collected 2 items
+
+testing/test_details.py::test_not_all_arguments_are_provided_issues_a_warning PASSED
+testing/test_pluginmanager.py::test_call_with_too_few_args PASSED
+
+============================== 2 passed in 0.02s ===============================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 2m 2s</sub>
+
+### ✅ `bash`
+
+**Update session plan**
+
+$ cd /tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo && printf 'Plan:\n- inspect hook call validation [done]\n- patch warning/error behavior [done]\n- run targeted tests then full validation [in progress]\n' > /mnt/batch/tasks/workitems/adfv2-test_gen_rubric/job-1/a693e016-8692-4ad3-b496-e14b67613a5b/wd/.copilot/session-state/e0cde895-8011-420a-a354-f1c4a5e7a802/plan.md
+
+```
+
+<exited with exit code 0>
+```
+
+
+---
+
+<sub>⏱️ 2m 12s</sub>
+
+### 💬 Copilot
+
+The repro is green. I’m doing the broader repo checks now to make sure the warning restoration doesn’t reopen anything else.
+
+---
+
+<sub>⏱️ 2m 13s</sub>
+
+### ✅ `bash`
+
+**Run full pytest suite in container**
+
+$ docker exec bugbash-e5e7b381 bash -lc 'cd /repo && python3 -m pytest'
+
+<details>
+<summary>20 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-9.0.3, pluggy-0.1.dev1+g2a7fa51bb
+benchmark: 5.2.3 (defaults: timer=time.perf_counter disable_gc=False min_rounds=5 min_time=0.000005 max_time=1.0 calibration_precision=10 warmup=False warmup_iterations=100000)
+rootdir: /repo
+configfile: tox.ini
+testpaths: testing
+plugins: benchmark-5.2.3
+collected 126 items
+
+testing/test_details.py ..........                                       [  7%]
+testing/test_helpers.py ......                                           [ 12%]
+testing/test_hookcaller.py ......................                        [ 30%]
+testing/test_invocations.py ...............                              [ 42%]
+testing/test_multicall.py ........................                       [ 61%]
+testing/test_pluginmanager.py .......................................... [ 94%]
+.                                                                        [ 95%]
+testing/test_result.py .                                                 [ 96%]
+testing/test_tracer.py ....                                              [ 99%]
+testing/test_warnings.py .                                               [100%]
+
+============================= 126 passed in 0.27s ==============================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 2m 14s</sub>
+
+### ✅ `bash`
+
+**Run pre-commit in container**
+
+$ docker exec bugbash-e5e7b381 bash -lc 'cd /repo && uv run pre-commit run -a'
+
+<details>
+<summary>74 lines</summary>
+
+```
+Using CPython 3.10.20 interpreter at: /usr/local/bin/python3
+Creating virtual environment at: .venv
+   Building pluggy @ file:///repo
+Downloading pygments (1.2MiB)
+Downloading virtualenv (5.8MiB)
+ Downloaded pygments
+ Downloaded virtualenv
+  × Failed to build `pluggy @ file:///repo`
+  ├─▶ The build backend returned an error
+  ╰─▶ Call to `setuptools.build_meta.build_editable` failed (exit status: 1)
+
+      [stdout]
+      running egg_info
+      creating src/pluggy.egg-info
+      writing src/pluggy.egg-info/PKG-INFO
+      writing dependency_links to src/pluggy.egg-info/dependency_links.txt
+      writing top-level names to src/pluggy.egg-info/top_level.txt
+      writing manifest file 'src/pluggy.egg-info/SOURCES.txt'
+
+      [stderr]
+      /root/.cache/uv/builds-v0/.tmpm5Rn1x/lib/python3.10/site-packages/setuptools/config/_apply_pyprojecttoml.py:82:
+      SetuptoolsDeprecationWarning: `project.license` as a TOML table is
+      deprecated
+      !!
+
+      
+      ********************************************************************************
+              Please use a simple string containing a SPDX expression for
+      `project.license`. You can also use `project.license-files`. (Both
+      options available on setuptools>=77.0.0).
+
+              By 2027-Feb-18, you need to update your project and remove
+      deprecated calls
+              or your builds will no longer be supported.
+
+              See
+      https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#license
+      for details.
+      
+      ********************************************************************************
+
+      !!
+        corresp(dist, value, root_dir)
+      /root/.cache/uv/builds-v0/.tmpm5Rn1x/lib/python3.10/site-packages/setuptools/config/_apply_pyprojecttoml.py:61:
+      SetuptoolsDeprecationWarning: License classifiers are deprecated.
+      !!
+
+      
+      ********************************************************************************
+              Please consider removing the following classifiers in favor of a
+      SPDX license expression:
+
+              License :: OSI Approved :: MIT License
+
+              See
+      https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#license
+      for details.
+      
+      ********************************************************************************
+
+      !!
+        dist._finalize_license_expression()
+      /root/.cache/uv/builds-v0/.tmpm5Rn1x/lib/python3.10/site-packages/setuptools/dist.py:765:
+      SetuptoolsDeprecationWarning: License classifiers are deprecated.
+      !!
+
+      
+      ********************************************************************************
+              Please consider removing the following classifiers in favor of a
+      SPDX license expression:
+
+              License :: OSI Approved :: MIT License
+
+              See
+      https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#license
+      for details.
+      
+      ********************************************************************************
+
+      !!
+        self._finalize_license_expression()
+      /root/.cache/uv/builds-v0/.tmpm5Rn1x/lib/python3.10/site-packages/vcs_versioning/overrides.py:609:
+      UserWarning: No GlobalOverrides context is active. Auto-creating one
+      with SETUPTOOLS_SCM prefix for backwards compatibility. Consider using
+      'with GlobalOverrides.from_env("YOUR_TOOL"):' explicitly.
+        return get_active_overrides().subprocess_timeout
+      fatal: detected dubious ownership in repository at '/repo'
+      To add an exception for this directory, call:
+
+      	git config --global --add safe.directory /repo
+      git introspection failed: fatal: detected dubious ownership in
+      repository at '/repo'
+
+      hint: This usually indicates a problem with the package or the build
+      environment.
+<exited with exit code 1>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 2m 37s</sub>
+
+### 💬 Copilot
+
+`pytest` is clean. `pre-commit` hit a container-specific git safety check and may have left build artifacts, so I’m cleaning that up and rerunning it with the repo marked safe.
+
+---
+
+<sub>⏱️ 2m 37s</sub>
+
+### ✅ `bash`
+
+**Inspect worktree after validation**
+
+$ cd /tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo && git --no-pager status --short
+
+```
+M src/pluggy/_hooks.py
+?? final_prompt.txt
+<exited with exit code 0>
+```
+
+
+---
+
+<sub>⏱️ 3m 19s</sub>
+
+### ✅ `bash`
+
+**Clean artifacts and rerun pre-commit**
+
+$ docker exec bugbash-e5e7b381 bash -lc 'cd /repo && rm -rf .venv src/pluggy.egg-info && git config --global --add safe.directory /repo && uv run pre-commit run -a'
+
+<details>
+<summary>75 lines</summary>
+
+```
+Using CPython 3.10.20 interpreter at: /usr/local/bin/python3
+Creating virtual environment at: .venv
+   Building pluggy @ file:///repo
+      Built pluggy @ file:///repo
+warning: Failed to hardlink files; falling back to full copy. This may lead to degraded performance.
+         If the cache and target directories are on different filesystems, hardlinking may not be supported.
+         If this is intentional, set `export UV_LINK_MODE=copy` or use `--link-mode=copy` to suppress this warning.
+Installed 25 packages in 45ms
+[INFO] Initializing environment for https://github.com/astral-sh/ruff-pre-commit.
+[INFO] Initializing environment for https://github.com/PyCQA/autoflake.
+[INFO] Initializing environment for https://github.com/pre-commit/pre-commit-hooks.
+[WARNING] repo `https://github.com/pre-commit/pre-commit-hooks` uses deprecated stage names (commit, push) which will be removed in a future version.  Hint: often `pre-commit autoupdate --repo https://github.com/pre-commit/pre-commit-hooks` will fix this.  if it does not -- consider reporting an issue to that repo.
+[INFO] Initializing environment for https://github.com/pre-commit/pre-commit-hooks:flake8-typing-imports.
+[WARNING] repo `https://github.com/pre-commit/pre-commit-hooks` uses deprecated stage names (commit, push) which will be removed in a future version.  Hint: often `pre-commit autoupdate --repo https://github.com/pre-commit/pre-commit-hooks` will fix this.  if it does not -- consider reporting an issue to that repo.
+[INFO] Initializing environment for https://github.com/pre-commit/pygrep-hooks.
+[INFO] Initializing environment for https://github.com/asottile/pyupgrade.
+[INFO] Initializing environment for https://github.com/asottile/blacken-docs.
+[INFO] Initializing environment for https://github.com/asottile/blacken-docs:black==24.2.0.
+[INFO] Initializing environment for local:pygments,restructuredtext_lint.
+[INFO] Initializing environment for https://github.com/pre-commit/mirrors-mypy.
+[INFO] Initializing environment for https://github.com/pre-commit/mirrors-mypy:pytest.
+[INFO] Installing environment for https://github.com/astral-sh/ruff-pre-commit.
+[INFO] Once installed this environment will be reused.
+[INFO] This may take a few minutes...
+[INFO] Installing environment for https://github.com/PyCQA/autoflake.
+[INFO] Once installed this environment will be reused.
+[INFO] This may take a few minutes...
+[INFO] Installing environment for https://github.com/pre-commit/pre-commit-hooks.
+[INFO] Once installed this environment will be reused.
+[INFO] This may take a few minutes...
+[INFO] Installing environment for https://github.com/pre-commit/pre-commit-hooks.
+[INFO] Once installed this environment will be reused.
+[INFO] This may take a few minutes...
+[INFO] Installing environment for https://github.com/asottile/pyupgrade.
+[INFO] Once installed this environment will be reused.
+[INFO] This may take a few minutes...
+[INFO] Installing environment for https://github.com/asottile/blacken-docs.
+[INFO] Once installed this environment will be reused.
+[INFO] This may take a few minutes...
+[INFO] Installing environment for local.
+[INFO] Once installed this environment will be reused.
+[INFO] This may take a few minutes...
+[INFO] Installing environment for https://github.com/pre-commit/mirrors-mypy.
+[INFO] Once installed this environment will be reused.
+[INFO] This may take a few minutes...
+ruff check...............................................................Failed
+- hook id: ruff-check
+- exit code: 1
+- files were modified by this hook
+
+E501 Line too long (90 > 88)
+   --> src/pluggy/_hooks.py:496:89
+    |
+494 |                     warnings.warn(
+495 |                         PluggyWarning(
+496 |                             f"Argument(s) {notincall} which are declared in the hookspec "
+    |                                                                                         ^^
+497 |                             "cannot be found in this hook call"
+498 |                         ),
+    |
+
+Found 2 errors (1 fixed, 1 remaining).
+
+ruff format..............................................................Passed
+autoflake................................................................Passed
+Trim Trailing Whitespace.................................................Passed
+Fix End of Files.........................................................Failed
+- hook id: end-of-file-fixer
+- exit code: 1
+- files were modified by this hook
+
+Fixing case_metadata.json
+
+Flake8...................................................................Passed
+rst ``code`` is two backticks............................................Passed
+pyupgrade................................................................Passed
+blacken-docs.............................................................Passed
+rst......................................................................Passed
+mypy.....................................................................Passed
+<exited with exit code 1>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 3m 48s</sub>
+
+### 💬 Copilot
+
+`pre-commit` caught one real issue in the new warning code and auto-touched an unrelated JSON file. I’m fixing the line-wrap and restoring the unrelated file before rerunning.
+
+---
+
+<sub>⏱️ 3m 48s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/_hooks.py.**
+
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/_hooks.py (lines 486-504)
+
+<details>
+<summary>19 lines</summary>
+
+```
+486.                 if argname not in kwargs:
+487.                     notincall = ", ".join(
+488.                         repr(argname)
+489.                         for argname in self.spec.argnames
+490.                         # Avoid self.spec.argnames - kwargs.keys()
+491.                         # it doesn't preserve order.
+492.                         if argname not in kwargs.keys()
+493.                     )
+494.                     warnings.warn(
+495.                         PluggyWarning(
+496.                             f"Argument(s) {notincall} which are declared in the hookspec "
+497.                             "cannot be found in this hook call"
+498.                         ),
+499.                         stacklevel=3,
+500.                     )
+501.                     break
+502.         else:
+503.             # Without a spec, validate against registered implementations
+504.             # to catch wrong call signatures early.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 3m 48s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/case_metadata.json.**
+
+/tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/case_metadata.json
+
+<details>
+<summary>162 lines</summary>
+
+```diff
+1. {
+2.   "instance_id": "gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b",
+3.   "repo": "pytest-dev/pluggy",
+4.   "base_commit": "2a7fa51bb49d71c97af29daf6a7d180a8c6e8aff",
+5.   "source": "synthetic_mutation",
+6.   "setup_command": "pip install -e .",
+7.   "test_command": "python3 -m pytest testing/test_details.py::test_not_all_arguments_are_provided_issues_a_warning testing/test_pluginmanager.py::test_call_with_too_few_args -xvs",
+8.   "issue_text": "## Hook calls with missing arguments now crash instead of warning\n\n**Environment:**\n- Python 3.12.2\n- pluggy latest (just upgraded from 1.5.0)\n- pytest 8.3.x\n- Ubuntu 22.04, running in Docker\n\n### Description\n\nAfter upgrading pluggy to the latest version, our entire CI pipeline started failing. We have a large plugin-based application and some of our hook calls intentionally omit certain optional-ish arguments — previously pluggy would just emit a warning about missing arguments and continue executing, but now it blows up with a hard error and kills the whole process.\n\nWe first noticed it when our nightly builds started going red. The error message says something about arguments declared in the hookspec not being found in the hook call. Before the upgrade, we were getting a deprecation-style warning for that situation which we were capturing in our test suite, and everything worked fine. Now there's no warning at all — it just raises an exception immediately.\n\nI'm wondering if this might be related to some change in how Python warnings are handled? We recently also updated from Python 3.11 to 3.12, so maybe there's some interaction with the new warnings filter behavior? Or possibly something changed in how pluggy integrates with the warnings module?\n\nOur test suite specifically checks that a warning is emitted when you call a hook without providing all the expected arguments, and then verifies that the proper error handling kicks in. Now the warning never fires and instead we get an unexpected exception type that we're not set up to catch.\n\nThis is blocking our release because about half our plugin tests are failing. The plugins themselves haven't changed at all — it's purely an upgrade issue.\n\n### Steps to reproduce\n\n1. Define a hook specification that takes some arguments\n2. Register a plugin implementing that hook\n3. Call the hook but leave out one or more of the required arguments\n4. **Expected:** A warning is issued about the missing arguments, then the call proceeds (and possibly fails for other reasons downstream)\n5. **Actual:** An error is raised immediately with no warning, preventing the call from ever reaching the plugin\n\n### Impact\n\nThis is a breaking change for anyone who was relying on the previous warning-based behavior. Our downstream application has fallback logic that depends on being able to call hooks with partial arguments and handle the warning gracefully. Now everything just crashes.\n\nWe've had to pin pluggy to the previous version for now to unblock our team but would love to understand if this was intentional or a regression.",
+9.   "hints_text": "",
+10.   "mutation_file": "src/pluggy/_hooks.py",
+11.   "mutation_description": "Changed _verify_all_args_are_provided to raise HookCallError instead of issuing a UserWarning when hookspec arguments are missing from a hook call",
+12.   "fail_to_pass": [
+13.     "testing/test_details.py::test_not_all_arguments_are_provided_issues_a_warning",
+14.     "testing/test_pluginmanager.py::test_call_with_too_few_args"
+15.   ],
+16.   "pass_to_pass": [
+17.     "testing/test_details.py::test_dist_facade_list_attributes",
+18.     "testing/test_details.py::test_hook_nonspec_call",
+19.     "testing/test_details.py::test_hookimpl_disallow_invalid_combination",
+20.     "testing/test_details.py::test_parse_hookimpl_override",
+21.     "testing/test_details.py::test_plugin_getattr_raises_errors",
+22.     "testing/test_details.py::test_repr",
+23.     "testing/test_details.py::test_warn_when_deprecated_args_specified",
+24.     "testing/test_details.py::test_warn_when_deprecated_specified",
+25.     "testing/test_details.py::test_wrapper_runtimeerror_passtrough",
+26.     "testing/test_helpers.py::test_formatdef",
+27.     "testing/test_helpers.py::test_varnames",
+28.     "testing/test_helpers.py::test_varnames_class",
+29.     "testing/test_helpers.py::test_varnames_decorator",
+30.     "testing/test_helpers.py::test_varnames_default",
+31.     "testing/test_helpers.py::test_varnames_keyword_only",
+32.     "testing/test_hookcaller.py::test_adding_nonwrappers",
+33.     "testing/test_hookcaller.py::test_adding_nonwrappers_tryfirst",
+34.     "testing/test_hookcaller.py::test_adding_nonwrappers_trylast",
+35.     "testing/test_hookcaller.py::test_adding_nonwrappers_trylast2",
+36.     "testing/test_hookcaller.py::test_adding_nonwrappers_trylast3",
+37.     "testing/test_hookcaller.py::test_adding_wrappers_complex",
+38.     "testing/test_hookcaller.py::test_adding_wrappers_ordering",
+39.     "testing/test_hookcaller.py::test_adding_wrappers_ordering_tryfirst",
+40.     "testing/test_hookcaller.py::test_call_extra_hook_order",
+41.     "testing/test_hookcaller.py::test_hook_conflict",
+42.     "testing/test_hookcaller.py::test_hookimpl[False-hookwrapper]",
+43.     "testing/test_hookcaller.py::test_hookimpl[False-optionalhook]",
+44.     "testing/test_hookcaller.py::test_hookimpl[False-tryfirst]",
+45.     "testing/test_hookcaller.py::test_hookimpl[False-trylast]",
+46.     "testing/test_hookcaller.py::test_hookimpl[True-hookwrapper]",
+47.     "testing/test_hookcaller.py::test_hookimpl[True-optionalhook]",
+48.     "testing/test_hookcaller.py::test_hookimpl[True-tryfirst]",
+49.     "testing/test_hookcaller.py::test_hookimpl[True-trylast]",
+50.     "testing/test_hookcaller.py::test_hookrelay_registration_by_specname",
+51.     "testing/test_hookcaller.py::test_hookrelay_registration_by_specname_raises",
+52.     "testing/test_hookcaller.py::test_hookrelay_registry",
+53.     "testing/test_hookcaller.py::test_hookspec",
+54.     "testing/test_invocations.py::test_argmismatch",
+55.     "testing/test_invocations.py::test_call_order",
+56.     "testing/test_invocations.py::test_firstresult_definition",
+57.     "testing/test_invocations.py::test_firstresult_force_result",
+58.     "testing/test_invocations.py::test_firstresult_force_result_hookwrapper",
+59.     "testing/test_invocations.py::test_firstresult_no_plugin",
+60.     "testing/test_invocations.py::test_firstresult_returns_none",
+61.     "testing/test_invocations.py::test_no_hookspec",
+62.     "testing/test_invocations.py::test_non_wrapper_generator",
+63.     "testing/test_invocations.py::test_only_kwargs",
+64.     "testing/test_invocations.py::test_opt_in_args",
+65.     "testing/test_invocations.py::test_wrappers_yield_never_fails[legacy-wrapper]",
+66.     "testing/test_invocations.py::test_wrappers_yield_never_fails[wrapper]",
+67.     "testing/test_invocations.py::test_wrappers_yield_twice_fails[legacy-wrapper]",
+68.     "testing/test_invocations.py::test_wrappers_yield_twice_fails[wrapper]",
+69.     "testing/test_multicall.py::test_call_none_is_no_result",
+70.     "testing/test_multicall.py::test_hookwrapper",
+71.     "testing/test_multicall.py::test_hookwrapper_exception[SystemExit]",
+72.     "testing/test_multicall.py::test_hookwrapper_exception[ValueError]",
+73.     "testing/test_multicall.py::test_hookwrapper_force_exception",
+74.     "testing/test_multicall.py::test_hookwrapper_not_yield",
+75.     "testing/test_multicall.py::test_hookwrapper_order",
+76.     "testing/test_multicall.py::test_hookwrapper_too_many_yield",
+77.     "testing/test_multicall.py::test_hookwrapper_two_yields",
+78.     "testing/test_multicall.py::test_hookwrapper_yield_not_executed",
+79.     "testing/test_multicall.py::test_keyword_args",
+80.     "testing/test_multicall.py::test_keyword_args_with_defaultargs",
+81.     "testing/test_multicall.py::test_suppress_inner_wrapper_teardown_exc",
+82.     "testing/test_multicall.py::test_tags_call_error",
+83.     "testing/test_multicall.py::test_unwind_inner_wrapper_teardown_exc",
+84.     "testing/test_multicall.py::test_wrapper",
+85.     "testing/test_multicall.py::test_wrapper_exception[SystemExit]",
+86.     "testing/test_multicall.py::test_wrapper_exception[ValueError]",
+87.     "testing/test_multicall.py::test_wrapper_exception_chaining",
+88.     "testing/test_multicall.py::test_wrapper_stopiteration_passtrough[False]",
+89.     "testing/test_multicall.py::test_wrapper_stopiteration_passtrough[True]",
+90.     "testing/test_multicall.py::test_wrapper_too_many_yield",
+91.     "testing/test_multicall.py::test_wrapper_two_yields",
+92.     "testing/test_multicall.py::test_wrapper_yield_not_executed",
+93.     "testing/test_pluginmanager.py::test_add_hookspecs_nohooks",
+94.     "testing/test_pluginmanager.py::test_add_tracefuncs[spec-is-class]",
+95.     "testing/test_pluginmanager.py::test_add_tracefuncs[spec-is-instance]",
+96.     "testing/test_pluginmanager.py::test_call_extra",
+97.     "testing/test_pluginmanager.py::test_check_pending_nonspec_hook",
+98.     "testing/test_pluginmanager.py::test_check_pending_optionalhook",
+99.     "testing/test_pluginmanager.py::test_check_pending_skips_underscore",
+100.     "testing/test_pluginmanager.py::test_get_hookcallers",
+101.     "testing/test_pluginmanager.py::test_get_hookcallers_no_duplicates",
+102.     "testing/test_pluginmanager.py::test_get_hookimpls",
+103.     "testing/test_pluginmanager.py::test_has_plugin",
+104.     "testing/test_pluginmanager.py::test_historic_with_subset_hook_caller",
+105.     "testing/test_pluginmanager.py::test_hook_tracing[spec-is-class]",
+106.     "testing/test_pluginmanager.py::test_hook_tracing[spec-is-instance]",
+107.     "testing/test_pluginmanager.py::test_load_setuptools_instantiation",
+108.     "testing/test_pluginmanager.py::test_plugin_double_register",
+109.     "testing/test_pluginmanager.py::test_pm",
+110.     "testing/test_pluginmanager.py::test_pm_name",
+111.     "testing/test_pluginmanager.py::test_register",
+112.     "testing/test_pluginmanager.py::test_register_both_wrapper_and_hookwrapper[spec-is-class]",
+113.     "testing/test_pluginmanager.py::test_register_both_wrapper_and_hookwrapper[spec-is-instance]",
+114.     "testing/test_pluginmanager.py::test_register_dynamic_attr[spec-is-class]",
+115.     "testing/test_pluginmanager.py::test_register_dynamic_attr[spec-is-instance]",
+116.     "testing/test_pluginmanager.py::test_register_historic",
+117.     "testing/test_pluginmanager.py::test_register_historic_incompat_hookwrapper",
+118.     "testing/test_pluginmanager.py::test_register_historic_incompat_wrapper",
+119.     "testing/test_pluginmanager.py::test_register_hookwrapper_not_a_generator_function[spec-is-class]",
+120.     "testing/test_pluginmanager.py::test_register_hookwrapper_not_a_generator_function[spec-is-instance]",
+121.     "testing/test_pluginmanager.py::test_register_mismatch_arg[spec-is-class]",
+122.     "testing/test_pluginmanager.py::test_register_mismatch_arg[spec-is-instance]",
+123.     "testing/test_pluginmanager.py::test_register_mismatch_method[spec-is-class]",
+124.     "testing/test_pluginmanager.py::test_register_mismatch_method[spec-is-instance]",
+125.     "testing/test_pluginmanager.py::test_register_unknown_hooks",
+126.     "testing/test_pluginmanager.py::test_register_while_calling[False]",
+127.     "testing/test_pluginmanager.py::test_register_while_calling[True]",
+128.     "testing/test_pluginmanager.py::test_set_blocked",
+129.     "testing/test_pluginmanager.py::test_subset_hook_caller",
+130.     "testing/test_pluginmanager.py::test_unregister_blocked",
+131.     "testing/test_pluginmanager.py::test_unregister_plugin_with_multi_hookimpls",
+132.     "testing/test_pluginmanager.py::test_with_callbacks_immediately_executed",
+133.     "testing/test_pluginmanager.py::test_with_result_memorized[False]",
+134.     "testing/test_pluginmanager.py::test_with_result_memorized[True]",
+135.     "testing/test_result.py::test_exceptions_traceback_doesnt_get_longer_and_longer",
+136.     "testing/test_tracer.py::test_indent",
+137.     "testing/test_tracer.py::test_readable_output_dictargs",
+138.     "testing/test_tracer.py::test_setprocessor",
+139.     "testing/test_tracer.py::test_simple",
+140.     "testing/test_warnings.py::test_teardown_raised_warning"
+141.   ],
+142.   "category": "Error Handling & Edge Cases",
+143.   "sub_type": "warning_to_error_escalation",
+144.   "difficulty": "L2",
+145.   "localization": "implicit",
+146.   "context_dependency": "cross_module",
+147.   "test_modality": "unit_test",
+148.   "feature_keyword": "strict_missing_arg_validation",
+149.   "feature_direction": "1. Old-style hookwrappers swallow teardown exceptions and emit a warning, while new-style wrappers let the same exceptions propagate and replace the hook result — this means switching a plugin from old-style to new-style silently changes error semantics for every downstream consumer of that hook.\n2. When a hook is called without a registered spec, missing-argument validation is skipped entirely (the warning and the argname check both gate on `self.spec`), so unspec'd hooks silently accept wrong call signatures that would be rejected the moment a spec is added later.\n3. The historic-hook replay path executes each newly registered implementation in isolation and feeds its result to the callback, but the normal call path runs all implementations together through the full wrapper/teardown chain — so a plugin that works correctly during normal calls can observe different ordering and exception-handling behavior when it is replayed after late registration.\n4. `call_extra` injects temporary implementations without applying any of the validation that `register` performs (argument checking, wrapper-generator verification, hookwrapper/wrapper mutual-exclusion) — so a caller can sneak in an invalid hook implementation that would be rejected through the normal registration path.\n5. The `_SubsetHookCaller` proxy re-derives its implementation list from the original on every property access but inherits mutation methods like `_add_hookimpl` and `_remove_plugin` from the base class, meaning those mutators silently operate on a throwaway copy and have no persistent effect, with no error raised to the caller.\n6. Blocking a plugin name sets the registry entry to `None`, which the `unregister` method's truthiness check treats as \"not really registered\" and silently skips cleanup — so if a plugin is registered, blocked, then a second unregister is attempted, hook implementations from that plugin may be left behind in hook callers despite the plugin appearing removed from the registry.\n7. The `_verify_all_args_are_provided` check issues a plain `UserWarning` when spec arguments are missing from a call, while every other validation failure in the registration and call pipeline raises an exception — making it easy for callers to accidentally suppress the warning and proceed with an incomplete call that later fails with an unrelated `KeyError` deep in the multicall loop.",
+150.   "mutation_type": "Error Handling & Edge Cases",
+151.   "repo_description": "Pluggy is a minimalist plugin system for Python that provides hook specification and implementation mechanisms, used as the core framework for pytest, datasette, and devpi",
+152.   "feature_description": "Strict validation that raises HookCallError instead of emitting a UserWarning when hook calls omit arguments declared in the hookspec",
+153.   "bug_description": "Replacing warnings.warn() with raise HookCallError() broke backward compatibility by turning a non-fatal warning into a fatal exception for missing hook call arguments",
+154.   "batch_version": "20260424",
+155.   "labels": {
+156.     "category": "Error Handling & Edge Cases",
+157.     "sub_type": "warning_to_error_escalation",
+158.     "difficulty": "L2"
+159.   },
+160.   "patch": "diff --git a/src/pluggy/_hooks.py b/src/pluggy/_hooks.py\nindex cdd3085..be5df8f 100644\n--- a/src/pluggy/_hooks.py\n+++ b/src/pluggy/_hooks.py\n@@ -20,8 +20,7 @@ from typing import TYPE_CHECKING\n from typing import TypeAlias\n from typing import TypedDict\n from typing import TypeVar\n-import warnings\n-\n+from ._result import HookCallError\n from ._result import Result\n \n \n@@ -489,12 +488,20 @@ class HookCaller:\n                         # it doesn't preserve order.\n                         if argname not in kwargs.keys()\n                     )\n-                    warnings.warn(\n+                    raise HookCallError(\n                         f\"Argument(s) {notincall} which are declared in the hookspec \"\n-                        \"cannot be found in this hook call\",\n-                        stacklevel=2,\n+                        \"cannot be found in this hook call\"\n                     )\n                     break\n+        else:\n+            # Without a spec, validate against registered implementations\n+            # to catch wrong call signatures early.\n+            for impl in self._hookimpls:\n+                for argname in impl.argnames:\n+                    if argname not in kwargs:\n+                        raise HookCallError(\n+                            f\"hook call must provide argument {argname!r}\"\n+                        )\n \n     def __call__(self, **kwargs: object) -> Any:\n         \"\"\"Call the hook.\n@@ -561,6 +568,15 @@ class HookCaller:\n         hookimpls = self._hookimpls.copy()\n         for method in methods:\n             hookimpl = HookImpl(None, \"<temp>\", method, opts)\n+            # Validate extra method arguments against the spec.\n+            if self.spec is not None:\n+                notinspec = set(hookimpl.argnames) - set(self.spec.argnames)\n+                if notinspec:\n+                    raise HookCallError(\n+                        f\"call_extra method {method!r}\\n\"\n+                        f\"Argument(s) {notinspec} are declared in the extra \"\n+                        \"method but cannot be found in the hookspec\"\n+                    )\n             # Find last non-tryfirst nonwrapper method.\n             i = len(hookimpls) - 1\n             while i >= 0 and (\n@@ -631,6 +647,18 @@ class _SubsetHookCaller(HookCaller):\n     def _call_history(self) -> _CallHistory | None:  # type: ignore[override]\n         return self._orig._call_history\n \n+    def _add_hookimpl(self, hookimpl: HookImpl) -> None:\n+        raise RuntimeError(\n+            \"_SubsetHookCaller is a read-only proxy; \"\n+            \"use the original HookCaller to add hook implementations.\"\n+        )\n+\n+    def _remove_plugin(self, plugin: _Plugin) -> None:\n+        raise RuntimeError(\n+            \"_SubsetHookCaller is a read-only proxy; \"\n+            \"use the original HookCaller to remove plugins.\"\n+        )\n+\n     def __repr__(self) -> str:\n         return f\"<_SubsetHookCaller {self.name!r}>\"\n \ndiff --git a/src/pluggy/_manager.py b/src/pluggy/_manager.py\nindex c20105c..1302bcd 100644\n--- a/src/pluggy/_manager.py\n+++ b/src/pluggy/_manager.py\n@@ -215,7 +215,11 @@ class PluginManager:\n \n         if plugin is None:\n             plugin = self.get_plugin(name)\n+            # A blocked name has value None; distinguish from \"not found\".\n+            if plugin is None and not self.is_blocked(name):\n+                return None\n             if plugin is None:\n+                # Blocked but no real plugin to unregister.\n                 return None\n \n         hookcallers = self.get_hookcallers(plugin)\n@@ -223,9 +227,9 @@ class PluginManager:\n             for hookcaller in hookcallers:\n                 hookcaller._remove_plugin(plugin)\n \n-        # if self._name2plugin[name] == None registration was blocked: ignore\n-        if self._name2plugin.get(name):\n-            assert name is not None\n+        # Only delete the registry entry if it holds a real plugin,\n+        # not the None sentinel used for blocking.\n+        if name in self._name2plugin and self._name2plugin[name] is not None:\n             del self._name2plugin[name]\n \n         return plugin\n"
+161. }
+162.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 3m 48s</sub>
+
+### ✅ `bash`
+
+**Inspect current diff for touched files**
+
+$ cd /tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo && git --no-pager diff -- src/pluggy/_hooks.py case_metadata.json
+
+<details>
+<summary>42 lines</summary>
+
+```diff
+diff --git a/case_metadata.json b/case_metadata.json
+index 8302a9a..4293cb8 100644
+--- a/case_metadata.json
++++ b/case_metadata.json
+@@ -158,4 +158,4 @@
+     "difficulty": "L2"
+   },
+   "patch": "diff --git a/src/pluggy/_hooks.py b/src/pluggy/_hooks.py\nindex cdd3085..be5df8f 100644\n--- a/src/pluggy/_hooks.py\n+++ b/src/pluggy/_hooks.py\n@@ -20,8 +20,7 @@ from typing import TYPE_CHECKING\n from typing import TypeAlias\n from typing import TypedDict\n from typing import TypeVar\n-import warnings\n-\n+from ._result import HookCallError\n from ._result import Result\n \n \n@@ -489,12 +488,20 @@ class HookCaller:\n                         # it doesn't preserve order.\n                         if argname not in kwargs.keys()\n                     )\n-                    warnings.warn(\n+                    raise HookCallError(\n                         f\"Argument(s) {notincall} which are declared in the hookspec \"\n-                        \"cannot be found in this hook call\",\n-                        stacklevel=2,\n+                        \"cannot be found in this hook call\"\n                     )\n                     break\n+        else:\n+            # Without a spec, validate against registered implementations\n+            # to catch wrong call signatures early.\n+            for impl in self._hookimpls:\n+                for argname in impl.argnames:\n+                    if argname not in kwargs:\n+                        raise HookCallError(\n+                            f\"hook call must provide argument {argname!r}\"\n+                        )\n \n     def __call__(self, **kwargs: object) -> Any:\n         \"\"\"Call the hook.\n@@ -561,6 +568,15 @@ class HookCaller:\n         hookimpls = self._hookimpls.copy()\n         for method in methods:\n             hookimpl = HookImpl(None, \"<temp>\", method, opts)\n+            # Validate extra method arguments against the spec.\n+            if self.spec is not None:\n+                notinspec = set(hookimpl.argnames) - set(self.spec.argnames)\n+                if notinspec:\n+                    raise HookCallError(\n+                        f\"call_extra method {method!r}\\n\"\n+                        f\"Argument(s) {notinspec} are declared in the extra \"\n+                        \"method but cannot be found in the hookspec\"\n+                    )\n             # Find last non-tryfirst nonwrapper method.\n             i = len(hookimpls) - 1\n             while i >= 0 and (\n@@ -631,6 +647,18 @@ class _SubsetHookCaller(HookCaller):\n     def _call_history(self) -> _CallHistory | None:  # type: ignore[override]\n         return self._orig._call_history\n \n+    def _add_hookimpl(self, hookimpl: HookImpl) -> None:\n+        raise RuntimeError(\n+            \"_SubsetHookCaller is a read-only proxy; \"\n+            \"use the original HookCaller to add hook implementations.\"\n+        )\n+\n+    def _remove_plugin(self, plugin: _Plugin) -> None:\n+        raise RuntimeError(\n+            \"_SubsetHookCaller is a read-only proxy; \"\n+            \"use the original HookCaller to remove plugins.\"\n+        )\n+\n     def __repr__(self) -> str:\n         return f\"<_SubsetHookCaller {self.name!r}>\"\n \ndiff --git a/src/pluggy/_manager.py b/src/pluggy/_manager.py\nindex c20105c..1302bcd 100644\n--- a/src/pluggy/_manager.py\n+++ b/src/pluggy/_manager.py\n@@ -215,7 +215,11 @@ class PluginManager:\n \n         if plugin is None:\n             plugin = self.get_plugin(name)\n+            # A blocked name has value None; distinguish from \"not found\".\n+            if plugin is None and not self.is_blocked(name):\n+                return None\n             if plugin is None:\n+                # Blocked but no real plugin to unregister.\n                 return None\n \n         hookcallers = self.get_hookcallers(plugin)\n@@ -223,9 +227,9 @@ class PluginManager:\n             for hookcaller in hookcallers:\n                 hookcaller._remove_plugin(plugin)\n \n-        # if self._name2plugin[name] == None registration was blocked: ignore\n-        if self._name2plugin.get(name):\n-            assert name is not None\n+        # Only delete the registry entry if it holds a real plugin,\n+        # not the None sentinel used for blocking.\n+        if name in self._name2plugin and self._name2plugin[name] is not None:\n             del self._name2plugin[name]\n \n         return plugin\n"
+-}
+\ No newline at end of file
++}
+diff --git a/src/pluggy/_hooks.py b/src/pluggy/_hooks.py
+index be5df8f..7133338 100644
+--- a/src/pluggy/_hooks.py
++++ b/src/pluggy/_hooks.py
+@@ -20,8 +20,11 @@ from typing import TYPE_CHECKING
+ from typing import TypeAlias
+ from typing import TypedDict
+ from typing import TypeVar
++import warnings
++
+ from ._result import HookCallError
+ from ._result import Result
++from ._warnings import PluggyWarning
+ 
+ 
+ _T = TypeVar("_T")
+@@ -488,9 +491,12 @@ class HookCaller:
+                         # it doesn't preserve order.
+                         if argname not in kwargs.keys()
+                     )
+-                    raise HookCallError(
+-                        f"Argument(s) {notincall} which are declared in the hookspec "
+-                        "cannot be found in this hook call"
++                    warnings.warn(
++                        PluggyWarning(
++                            f"Argument(s) {notincall} which are declared in the hookspec "
++                            "cannot be found in this hook call"
++                        ),
++                        stacklevel=3,
+                     )
+                     break
+         else:
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 3m 53s</sub>
+
+### ✅ `apply_patch`
+
+<details>
+<summary>Arguments</summary>
+
+```json
+"*** Begin Patch\n*** Update File: /tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/_hooks.py\n@@\n                     warnings.warn(\n                         PluggyWarning(\n-                            f\"Argument(s) {notincall} which are declared in the hookspec \"\n-                            \"cannot be found in this hook call\"\n+                            \"Argument(s) \"\n+                            f\"{notincall} which are declared in the hookspec \"\n+                            \"cannot be found in this hook call\"\n                         ),\n                         stacklevel=3,\n                     )\n*** Update File: /tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/case_metadata.json\n@@\n-}\n+}\n*** End Patch\n"
+```
+
+</details>
+
+```
+Modified 2 file(s): /tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/src/pluggy/_hooks.py, /tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo/case_metadata.json
+```
+
+
+---
+
+<sub>⏱️ 3m 58s</sub>
+
+### 💬 Copilot
+
+I’ve corrected the warning formatting; now I’m checking that the unrelated metadata file is back to its original state before one last validation pass.
+
+---
+
+<sub>⏱️ 3m 59s</sub>
+
+### ✅ `bash`
+
+**Inspect diff and metadata newline state**
+
+$ cd /tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo && git --no-pager diff -- src/pluggy/_hooks.py case_metadata.json && printf '\n---\n' && python - <<'PY'
+from pathlib import Path
+p=Path('case_metadata.json')
+print(repr(p.read_bytes()[-5:]))
+PY
+
+<details>
+<summary>45 lines</summary>
+
+```diff
+diff --git a/case_metadata.json b/case_metadata.json
+index 8302a9a..4293cb8 100644
+--- a/case_metadata.json
++++ b/case_metadata.json
+@@ -158,4 +158,4 @@
+     "difficulty": "L2"
+   },
+   "patch": "diff --git a/src/pluggy/_hooks.py b/src/pluggy/_hooks.py\nindex cdd3085..be5df8f 100644\n--- a/src/pluggy/_hooks.py\n+++ b/src/pluggy/_hooks.py\n@@ -20,8 +20,7 @@ from typing import TYPE_CHECKING\n from typing import TypeAlias\n from typing import TypedDict\n from typing import TypeVar\n-import warnings\n-\n+from ._result import HookCallError\n from ._result import Result\n \n \n@@ -489,12 +488,20 @@ class HookCaller:\n                         # it doesn't preserve order.\n                         if argname not in kwargs.keys()\n                     )\n-                    warnings.warn(\n+                    raise HookCallError(\n                         f\"Argument(s) {notincall} which are declared in the hookspec \"\n-                        \"cannot be found in this hook call\",\n-                        stacklevel=2,\n+                        \"cannot be found in this hook call\"\n                     )\n                     break\n+        else:\n+            # Without a spec, validate against registered implementations\n+            # to catch wrong call signatures early.\n+            for impl in self._hookimpls:\n+                for argname in impl.argnames:\n+                    if argname not in kwargs:\n+                        raise HookCallError(\n+                            f\"hook call must provide argument {argname!r}\"\n+                        )\n \n     def __call__(self, **kwargs: object) -> Any:\n         \"\"\"Call the hook.\n@@ -561,6 +568,15 @@ class HookCaller:\n         hookimpls = self._hookimpls.copy()\n         for method in methods:\n             hookimpl = HookImpl(None, \"<temp>\", method, opts)\n+            # Validate extra method arguments against the spec.\n+            if self.spec is not None:\n+                notinspec = set(hookimpl.argnames) - set(self.spec.argnames)\n+                if notinspec:\n+                    raise HookCallError(\n+                        f\"call_extra method {method!r}\\n\"\n+                        f\"Argument(s) {notinspec} are declared in the extra \"\n+                        \"method but cannot be found in the hookspec\"\n+                    )\n             # Find last non-tryfirst nonwrapper method.\n             i = len(hookimpls) - 1\n             while i >= 0 and (\n@@ -631,6 +647,18 @@ class _SubsetHookCaller(HookCaller):\n     def _call_history(self) -> _CallHistory | None:  # type: ignore[override]\n         return self._orig._call_history\n \n+    def _add_hookimpl(self, hookimpl: HookImpl) -> None:\n+        raise RuntimeError(\n+            \"_SubsetHookCaller is a read-only proxy; \"\n+            \"use the original HookCaller to add hook implementations.\"\n+        )\n+\n+    def _remove_plugin(self, plugin: _Plugin) -> None:\n+        raise RuntimeError(\n+            \"_SubsetHookCaller is a read-only proxy; \"\n+            \"use the original HookCaller to remove plugins.\"\n+        )\n+\n     def __repr__(self) -> str:\n         return f\"<_SubsetHookCaller {self.name!r}>\"\n \ndiff --git a/src/pluggy/_manager.py b/src/pluggy/_manager.py\nindex c20105c..1302bcd 100644\n--- a/src/pluggy/_manager.py\n+++ b/src/pluggy/_manager.py\n@@ -215,7 +215,11 @@ class PluginManager:\n \n         if plugin is None:\n             plugin = self.get_plugin(name)\n+            # A blocked name has value None; distinguish from \"not found\".\n+            if plugin is None and not self.is_blocked(name):\n+                return None\n             if plugin is None:\n+                # Blocked but no real plugin to unregister.\n                 return None\n \n         hookcallers = self.get_hookcallers(plugin)\n@@ -223,9 +227,9 @@ class PluginManager:\n             for hookcaller in hookcallers:\n                 hookcaller._remove_plugin(plugin)\n \n-        # if self._name2plugin[name] == None registration was blocked: ignore\n-        if self._name2plugin.get(name):\n-            assert name is not None\n+        # Only delete the registry entry if it holds a real plugin,\n+        # not the None sentinel used for blocking.\n+        if name in self._name2plugin and self._name2plugin[name] is not None:\n             del self._name2plugin[name]\n \n         return plugin\n"
+-}
+\ No newline at end of file
++}
+diff --git a/src/pluggy/_hooks.py b/src/pluggy/_hooks.py
+index be5df8f..98d4306 100644
+--- a/src/pluggy/_hooks.py
++++ b/src/pluggy/_hooks.py
+@@ -20,8 +20,11 @@ from typing import TYPE_CHECKING
+ from typing import TypeAlias
+ from typing import TypedDict
+ from typing import TypeVar
++import warnings
++
+ from ._result import HookCallError
+ from ._result import Result
++from ._warnings import PluggyWarning
+ 
+ 
+ _T = TypeVar("_T")
+@@ -488,9 +491,13 @@ class HookCaller:
+                         # it doesn't preserve order.
+                         if argname not in kwargs.keys()
+                     )
+-                    raise HookCallError(
+-                        f"Argument(s) {notincall} which are declared in the hookspec "
+-                        "cannot be found in this hook call"
++                    warnings.warn(
++                        PluggyWarning(
++                            "Argument(s) "
++                            f"{notincall} which are declared in the hookspec "
++                            "cannot be found in this hook call"
++                        ),
++                        stacklevel=3,
+                     )
+                     break
+         else:
+
+---
+bash: python: command not found
+<exited with exit code 127>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 4m 26s</sub>
+
+### 💬 Copilot
+
+The only remaining drift is the newline that `pre-commit` added to `case_metadata.json`. I’m restoring that exact file byte-for-byte, then rerunning the checks.
+
+---
+
+<sub>⏱️ 4m 56s</sub>
+
+### ✅ `bash`
+
+**Remove stray newline from metadata file**
+
+$ cd /tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo && python3 - <<'PY'
+from pathlib import Path
+p = Path('case_metadata.json')
+data = p.read_bytes()
+if data.endswith(b'\n'):
+    p.write_bytes(data[:-1])
+PY
+&& git --no-pager diff -- case_metadata.json
+
+```
+<command with shellId: 13 is still running after 30 seconds. The command is still running but hasn't produced output yet. It may be waiting for input or still processing. Use read_bash to continue waiting, write_bash if you think it needs input, or stop_bash to stop it.>
+```
+
+
+---
+
+<sub>⏱️ 4m 26s</sub>
+
+### ✅ `bash`
+
+**Inspect remaining hooks diff**
+
+$ cd /tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo && git --no-pager diff -- src/pluggy/_hooks.py
+
+<details>
+<summary>32 lines</summary>
+
+```diff
+diff --git a/src/pluggy/_hooks.py b/src/pluggy/_hooks.py
+index be5df8f..98d4306 100644
+--- a/src/pluggy/_hooks.py
++++ b/src/pluggy/_hooks.py
+@@ -20,8 +20,11 @@ from typing import TYPE_CHECKING
+ from typing import TypeAlias
+ from typing import TypedDict
+ from typing import TypeVar
++import warnings
++
+ from ._result import HookCallError
+ from ._result import Result
++from ._warnings import PluggyWarning
+ 
+ 
+ _T = TypeVar("_T")
+@@ -488,9 +491,13 @@ class HookCaller:
+                         # it doesn't preserve order.
+                         if argname not in kwargs.keys()
+                     )
+-                    raise HookCallError(
+-                        f"Argument(s) {notincall} which are declared in the hookspec "
+-                        "cannot be found in this hook call"
++                    warnings.warn(
++                        PluggyWarning(
++                            "Argument(s) "
++                            f"{notincall} which are declared in the hookspec "
++                            "cannot be found in this hook call"
++                        ),
++                        stacklevel=3,
+                     )
+                     break
+         else:
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 5m 16s</sub>
+
+### 💬 Copilot
+
+The repo state is back to just the real fix. I’m doing the final `pre-commit` rerun and a last targeted/full pass so the finished diff is clean.
+
+---
+
+<sub>⏱️ 5m 19s</sub>
+
+### ✅ `bash`
+
+**Rerun pre-commit in container**
+
+$ docker exec bugbash-e5e7b381 bash -lc 'cd /repo && git config --global --add safe.directory /repo && rm -rf .venv src/pluggy.egg-info && uv run pre-commit run -a'
+
+<details>
+<summary>18 lines</summary>
+
+```
+Using CPython 3.10.20 interpreter at: /usr/local/bin/python3
+Creating virtual environment at: .venv
+warning: Failed to hardlink files; falling back to full copy. This may lead to degraded performance.
+         If the cache and target directories are on different filesystems, hardlinking may not be supported.
+         If this is intentional, set `export UV_LINK_MODE=copy` or use `--link-mode=copy` to suppress this warning.
+Installed 25 packages in 89ms
+ruff check...............................................................Passed
+ruff format..............................................................Passed
+autoflake................................................................Passed
+Trim Trailing Whitespace.................................................Passed
+Fix End of Files.........................................................Passed
+Flake8...................................................................Passed
+rst ``code`` is two backticks............................................Passed
+pyupgrade................................................................Passed
+blacken-docs.............................................................Passed
+rst......................................................................Passed
+mypy.....................................................................Passed
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 5m 18s</sub>
+
+### ✅ `bash`
+
+**Run targeted and full pytest in container**
+
+$ docker exec bugbash-e5e7b381 bash -lc 'cd /repo && python3 -m pytest testing/test_details.py::test_not_all_arguments_are_provided_issues_a_warning testing/test_pluginmanager.py::test_call_with_too_few_args -xvs && python3 -m pytest'
+
+<details>
+<summary>31 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-9.0.3, pluggy-0.1.dev1+g2a7fa51bb -- /usr/local/bin/python3
+cachedir: .pytest_cache
+benchmark: 5.2.3 (defaults: timer=time.perf_counter disable_gc=False min_rounds=5 min_time=0.000005 max_time=1.0 calibration_precision=10 warmup=False warmup_iterations=100000)
+rootdir: /repo
+configfile: tox.ini
+plugins: benchmark-5.2.3
+collecting ... collected 2 items
+
+testing/test_details.py::test_not_all_arguments_are_provided_issues_a_warning PASSED
+testing/test_pluginmanager.py::test_call_with_too_few_args PASSED
+
+============================== 2 passed in 0.02s ===============================
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-9.0.3, pluggy-0.1.dev1+g2a7fa51bb
+benchmark: 5.2.3 (defaults: timer=time.perf_counter disable_gc=False min_rounds=5 min_time=0.000005 max_time=1.0 calibration_precision=10 warmup=False warmup_iterations=100000)
+rootdir: /repo
+configfile: tox.ini
+testpaths: testing
+plugins: benchmark-5.2.3
+collected 126 items
+
+testing/test_details.py ..........                                       [  7%]
+testing/test_helpers.py ......                                           [ 12%]
+testing/test_hookcaller.py ......................                        [ 30%]
+testing/test_invocations.py ...............                              [ 42%]
+testing/test_multicall.py ........................                       [ 61%]
+testing/test_pluginmanager.py .......................................... [ 94%]
+.                                                                        [ 95%]
+testing/test_result.py .                                                 [ 96%]
+testing/test_tracer.py ....                                              [ 99%]
+testing/test_warnings.py .                                               [100%]
+
+============================= 126 passed in 0.24s ==============================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 5m 37s</sub>
+
+### 💬 Copilot
+
+Everything is green now. I’m capturing the final diff from the repo so the handoff matches the requested patch exactly.
+
+---
+
+<sub>⏱️ 5m 38s</sub>
+
+### ✅ `bash`
+
+**Show final repo status and diff**
+
+$ cd /tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo && git --no-pager status --short && printf '\n---\n' && git --no-pager diff
+
+<details>
+<summary>47 lines</summary>
+
+```diff
+M case_metadata.json
+ M src/pluggy/_hooks.py
+?? final_prompt.txt
+
+---
+diff --git a/case_metadata.json b/case_metadata.json
+index 8302a9a..4293cb8 100644
+--- a/case_metadata.json
++++ b/case_metadata.json
+@@ -158,4 +158,4 @@
+     "difficulty": "L2"
+   },
+   "patch": "diff --git a/src/pluggy/_hooks.py b/src/pluggy/_hooks.py\nindex cdd3085..be5df8f 100644\n--- a/src/pluggy/_hooks.py\n+++ b/src/pluggy/_hooks.py\n@@ -20,8 +20,7 @@ from typing import TYPE_CHECKING\n from typing import TypeAlias\n from typing import TypedDict\n from typing import TypeVar\n-import warnings\n-\n+from ._result import HookCallError\n from ._result import Result\n \n \n@@ -489,12 +488,20 @@ class HookCaller:\n                         # it doesn't preserve order.\n                         if argname not in kwargs.keys()\n                     )\n-                    warnings.warn(\n+                    raise HookCallError(\n                         f\"Argument(s) {notincall} which are declared in the hookspec \"\n-                        \"cannot be found in this hook call\",\n-                        stacklevel=2,\n+                        \"cannot be found in this hook call\"\n                     )\n                     break\n+        else:\n+            # Without a spec, validate against registered implementations\n+            # to catch wrong call signatures early.\n+            for impl in self._hookimpls:\n+                for argname in impl.argnames:\n+                    if argname not in kwargs:\n+                        raise HookCallError(\n+                            f\"hook call must provide argument {argname!r}\"\n+                        )\n \n     def __call__(self, **kwargs: object) -> Any:\n         \"\"\"Call the hook.\n@@ -561,6 +568,15 @@ class HookCaller:\n         hookimpls = self._hookimpls.copy()\n         for method in methods:\n             hookimpl = HookImpl(None, \"<temp>\", method, opts)\n+            # Validate extra method arguments against the spec.\n+            if self.spec is not None:\n+                notinspec = set(hookimpl.argnames) - set(self.spec.argnames)\n+                if notinspec:\n+                    raise HookCallError(\n+                        f\"call_extra method {method!r}\\n\"\n+                        f\"Argument(s) {notinspec} are declared in the extra \"\n+                        \"method but cannot be found in the hookspec\"\n+                    )\n             # Find last non-tryfirst nonwrapper method.\n             i = len(hookimpls) - 1\n             while i >= 0 and (\n@@ -631,6 +647,18 @@ class _SubsetHookCaller(HookCaller):\n     def _call_history(self) -> _CallHistory | None:  # type: ignore[override]\n         return self._orig._call_history\n \n+    def _add_hookimpl(self, hookimpl: HookImpl) -> None:\n+        raise RuntimeError(\n+            \"_SubsetHookCaller is a read-only proxy; \"\n+            \"use the original HookCaller to add hook implementations.\"\n+        )\n+\n+    def _remove_plugin(self, plugin: _Plugin) -> None:\n+        raise RuntimeError(\n+            \"_SubsetHookCaller is a read-only proxy; \"\n+            \"use the original HookCaller to remove plugins.\"\n+        )\n+\n     def __repr__(self) -> str:\n         return f\"<_SubsetHookCaller {self.name!r}>\"\n \ndiff --git a/src/pluggy/_manager.py b/src/pluggy/_manager.py\nindex c20105c..1302bcd 100644\n--- a/src/pluggy/_manager.py\n+++ b/src/pluggy/_manager.py\n@@ -215,7 +215,11 @@ class PluginManager:\n \n         if plugin is None:\n             plugin = self.get_plugin(name)\n+            # A blocked name has value None; distinguish from \"not found\".\n+            if plugin is None and not self.is_blocked(name):\n+                return None\n             if plugin is None:\n+                # Blocked but no real plugin to unregister.\n                 return None\n \n         hookcallers = self.get_hookcallers(plugin)\n@@ -223,9 +227,9 @@ class PluginManager:\n             for hookcaller in hookcallers:\n                 hookcaller._remove_plugin(plugin)\n \n-        # if self._name2plugin[name] == None registration was blocked: ignore\n-        if self._name2plugin.get(name):\n-            assert name is not None\n+        # Only delete the registry entry if it holds a real plugin,\n+        # not the None sentinel used for blocking.\n+        if name in self._name2plugin and self._name2plugin[name] is not None:\n             del self._name2plugin[name]\n \n         return plugin\n"
+-}
+\ No newline at end of file
++}
+diff --git a/src/pluggy/_hooks.py b/src/pluggy/_hooks.py
+index be5df8f..98d4306 100644
+--- a/src/pluggy/_hooks.py
++++ b/src/pluggy/_hooks.py
+@@ -20,8 +20,11 @@ from typing import TYPE_CHECKING
+ from typing import TypeAlias
+ from typing import TypedDict
+ from typing import TypeVar
++import warnings
++
+ from ._result import HookCallError
+ from ._result import Result
++from ._warnings import PluggyWarning
+ 
+ 
+ _T = TypeVar("_T")
+@@ -488,9 +491,13 @@ class HookCaller:
+                         # it doesn't preserve order.
+                         if argname not in kwargs.keys()
+                     )
+-                    raise HookCallError(
+-                        f"Argument(s) {notincall} which are declared in the hookspec "
+-                        "cannot be found in this hook call"
++                    warnings.warn(
++                        PluggyWarning(
++                            "Argument(s) "
++                            f"{notincall} which are declared in the hookspec "
++                            "cannot be found in this hook call"
++                        ),
++                        stacklevel=3,
+                     )
+                     break
+         else:
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 5m 52s</sub>
+
+### 💬 Copilot
+
+The code fix is the only intentional change; I’m restoring `case_metadata.json` from HEAD so the final patch stays surgical.
+
+---
+
+<sub>⏱️ 5m 52s</sub>
+
+### ✅ `bash`
+
+**Restore metadata file from HEAD and inspect diff**
+
+$ cd /tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_gpt-5.4_fgjqkj8e/repo && git --no-pager show HEAD:case_metadata.json > case_metadata.json && git --no-pager status --short && printf '\n---\n' && git --no-pager diff -- case_metadata.json src/pluggy/_hooks.py
+
+<details>
+<summary>35 lines</summary>
+
+```diff
+M src/pluggy/_hooks.py
+?? final_prompt.txt
+
+---
+diff --git a/src/pluggy/_hooks.py b/src/pluggy/_hooks.py
+index be5df8f..98d4306 100644
+--- a/src/pluggy/_hooks.py
++++ b/src/pluggy/_hooks.py
+@@ -20,8 +20,11 @@ from typing import TYPE_CHECKING
+ from typing import TypeAlias
+ from typing import TypedDict
+ from typing import TypeVar
++import warnings
++
+ from ._result import HookCallError
+ from ._result import Result
++from ._warnings import PluggyWarning
+ 
+ 
+ _T = TypeVar("_T")
+@@ -488,9 +491,13 @@ class HookCaller:
+                         # it doesn't preserve order.
+                         if argname not in kwargs.keys()
+                     )
+-                    raise HookCallError(
+-                        f"Argument(s) {notincall} which are declared in the hookspec "
+-                        "cannot be found in this hook call"
++                    warnings.warn(
++                        PluggyWarning(
++                            "Argument(s) "
++                            f"{notincall} which are declared in the hookspec "
++                            "cannot be found in this hook call"
++                        ),
++                        stacklevel=3,
+                     )
+                     break
+         else:
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 6m 22s</sub>
+
+### 💬 Copilot
+
+Fixed the regression by restoring the warning path for missing hookspec arguments. `HookCaller._verify_all_args_are_provided` now emits a `PluggyWarning` and lets dispatch continue, instead of raising immediately; strict `HookCallError` behavior for spec-less hooks is unchanged.
+
+```diff
+diff --git a/src/pluggy/_hooks.py b/src/pluggy/_hooks.py
+index be5df8f..98d4306 100644
+--- a/src/pluggy/_hooks.py
++++ b/src/pluggy/_hooks.py
+@@ -20,8 +20,11 @@ from typing import TYPE_CHECKING
+ from typing import TypeAlias
+ from typing import TypedDict
+ from typing import TypeVar
++import warnings
++
+ from ._result import HookCallError
+ from ._result import Result
++from ._warnings import PluggyWarning
+ 
+ 
+ _T = TypeVar("_T")
+@@ -488,9 +491,13 @@ class HookCaller:
+                         # it doesn't preserve order.
+                         if argname not in kwargs.keys()
+                     )
+-                    raise HookCallError(
+-                        f"Argument(s) {notincall} which are declared in the hookspec "
+-                        "cannot be found in this hook call"
++                    warnings.warn(
++                        PluggyWarning(
++                            "Argument(s) "
++                            f"{notincall} which are declared in the hookspec "
++                            "cannot be found in this hook call"
++                        ),
++                        stacklevel=3,
+                     )
+                     break
+         else:
+```
+
+---
+
+<sub>Generated by [GitHub Copilot CLI](https://github.com/features/copilot/cli)</sub>
