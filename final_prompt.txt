@@ -1,0 +1,70 @@
+You are an expert software engineer working in a repository to fix a reported issue.
+
+Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+
+## Repository
+- Repo: pytest-dev/pluggy
+- Local repo: /tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_claude-sonnet-4.6_u8zqbjmp/repo  (read & edit files here)
+- Docker container: bugbash-71bfadeb  (test here, repo mounted at /repo)
+
+## Problem Statement
+## Hook calls with missing arguments now crash instead of warning
+
+**Environment:**
+- Python 3.12.2
+- pluggy latest (just upgraded from 1.5.0)
+- pytest 8.3.x
+- Ubuntu 22.04, running in Docker
+
+### Description
+
+After upgrading pluggy to the latest version, our entire CI pipeline started failing. We have a large plugin-based application and some of our hook calls intentionally omit certain optional-ish arguments — previously pluggy would just emit a warning about missing arguments and continue executing, but now it blows up with a hard error and kills the whole process.
+
+We first noticed it when our nightly builds started going red. The error message says something about arguments declared in the hookspec not being found in the hook call. Before the upgrade, we were getting a deprecation-style warning for that situation which we were capturing in our test suite, and everything worked fine. Now there's no warning at all — it just raises an exception immediately.
+
+I'm wondering if this might be related to some change in how Python warnings are handled? We recently also updated from Python 3.11 to 3.12, so maybe there's some interaction with the new warnings filter behavior? Or possibly something changed in how pluggy integrates with the warnings module?
+
+Our test suite specifically checks that a warning is emitted when you call a hook without providing all the expected arguments, and then verifies that the proper error handling kicks in. Now the warning never fires and instead we get an unexpected exception type that we're not set up to catch.
+
+This is blocking our release because about half our plugin tests are failing. The plugins themselves haven't changed at all — it's purely an upgrade issue.
+
+### Steps to reproduce
+
+1. Define a hook specification that takes some arguments
+2. Register a plugin implementing that hook
+3. Call the hook but leave out one or more of the required arguments
+4. **Expected:** A warning is issued about the missing arguments, then the call proceeds (and possibly fails for other reasons downstream)
+5. **Actual:** An error is raised immediately with no warning, preventing the call from ever reaching the plugin
+
+### Impact
+
+This is a breaking change for anyone who was relying on the previous warning-based behavior. Our downstream application has fallback logic that depends on being able to call hooks with partial arguments and handle the warning gracefully. Now everything just crashes.
+
+We've had to pin pluggy to the previous version for now to unblock our team but would love to understand if this was intentional or a regression.
+
+## Setup (if needed)
+```bash
+docker exec bugbash-71bfadeb bash -c "cd /repo && pip install -e ."
+```
+
+## Testing
+Files are bind-mounted — edits in /tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_claude-sonnet-4.6_u8zqbjmp/repo are immediately visible
+in the container. No sync step is needed.
+```bash
+docker exec bugbash-71bfadeb bash -c "cd /repo && python3 -m pytest testing/test_details.py::test_not_all_arguments_are_provided_issues_a_warning testing/test_pluginmanager.py::test_call_with_too_few_args -xvs"
+```
+
+## Workflow
+1. **Explore**: Read and explore the source code at /tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_claude-sonnet-4.6_u8zqbjmp/repo.
+   Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+2. **Root Cause**: Analyze the problem statement to identify the root cause.
+3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_claude-sonnet-4.6_u8zqbjmp/repo.
+4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+   docker exec bugbash-71bfadeb bash -c "cd /repo && python3 -m pytest testing/test_details.py::test_not_all_arguments_are_provided_issues_a_warning testing/test_pluginmanager.py::test_call_with_too_few_args -xvs"
+5. **Iterate** until all tests pass.
+6. **Final Patch**: Run `cd /tmp/bugbash_gen-case__pluggy__strict-missing-arg-validation__error-handling__cd9f059b_claude-sonnet-4.6_u8zqbjmp/repo && git diff` to output the final patch.
+
+IMPORTANT:
+- Only modify files necessary to fix the bug.
+- Do NOT refactor or change unrelated code.
+- Ensure ALL existing tests still pass.
